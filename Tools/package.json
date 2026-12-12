@@ -1,0 +1,10 @@
+{
+  "name": "reel-studio-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Node packages the reel studio uses",
+  "type": "commonjs",
+  "dependencies": {
+    "puppeteer-core": "25.16.0"
+  }
+}
