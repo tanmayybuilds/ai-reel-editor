@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="../assets/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: 'Archivo';
+        src: url('../assets/fonts/archivo-latin-standard-italic.woff2') format('woff2');
+        font-style: italic;
+        font-weight: 100 900;
+        font-stretch: 62% 125%;
+        font-display: block;
+      }
+      @font-face {
+        font-family: 'Instrument Sans';
+        src: url('../assets/fonts/instrument-sans-latin-standard-normal.woff2') format('woff2');
+        font-style: normal;
+        font-weight: 400 700;
+        font-stretch: 75% 100%;
+        font-display: block;
+      }
+      :root {
+        --bg: #080b0f;
+        --accent: #2ee6ff;
+        --ink: #eef4f8;
+        --muted: #93a4b6;
+        --font-display: 'Archivo', sans-serif;
+        --font-body: 'Instrument Sans', sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-body);
+      }
+      #reel-9x16 {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background:
+          radial-gradient(640px 420px at 50% 28%, rgba(46, 230, 255, 0.16), transparent 70%),
+          var(--bg);
+      }
+      .safe-frame {
+        position: absolute;
+        left: 70px;
+        top: 220px;
+        width: 940px;
+        height: 1320px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 32px;
+        text-align: center;
+      }
+      .tag {
+        padding: 12px 24px;
+        border-radius: 999px;
+        border: 2px solid var(--accent);
+        background: rgba(46, 230, 255, 0.12);
+        color: var(--accent);
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .headline {
+        font-family: var(--font-display);
+        font-size: 104px;
+        font-weight: 900;
+        font-style: italic;
+        line-height: 1.04;
+        letter-spacing: -0.03em;
+        text-transform: uppercase;
+      }
+      .card {
+        width: 100%;
+        padding: 44px;
+        border-radius: 32px;
+        background: rgba(19, 26, 35, 0.92);
+        border: 2px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 32px 80px rgba(0, 0, 0, 0.45);
+      }
+      .card-title {
+        font-size: 40px;
+        font-weight: 700;
+        margin-bottom: 14px;
+      }
+      .card-sub {
+        font-size: 32px;
+        color: var(--muted);
+        line-height: 1.4;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="reel-9x16"
+      data-composition-id="reel-9x16"
+      data-start="0"
+      data-duration="4"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div class="safe-frame">
+        <div id="hf-tag" class="clip tag" data-start="0" data-duration="4" data-track-index="0">
+          Animation Ready
+        </div>
+        <h1 id="hf-headline" class="clip headline" data-start="0.2" data-duration="3.8" data-track-index="1">
+          Custom GSAP Motion
+        </h1>
+        <div id="hf-card" class="clip card" data-start="0.6" data-duration="3.4" data-track-index="2">
+          <div class="card-title">1080x1920 Vertical Template</div>
+          <div class="card-sub">
+            Preview in HyperFrames, then render to MP4 for standalone reels or faceless beat clips.
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo('#hf-tag', { opacity: 0, y: 24, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: 'back.out(1.6)' }, 0);
+      tl.fromTo('#hf-headline', { opacity: 0, y: 36, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.45, ease: 'power3.out' }, 0.2);
+      tl.fromTo('#hf-card', { opacity: 0, y: 50, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: 'power3.out' }, 0.6);
+      window.__timelines['reel-9x16'] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

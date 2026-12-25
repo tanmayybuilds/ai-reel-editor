@@ -1,0 +1,28 @@
+/* Challenge style overlays (ch*). Loaded after style.css. */
+.ch { font-family: Archivo, sans-serif; font-style: italic; font-weight: 900; font-stretch: 84%; line-height: 1; white-space: nowrap; }
+.ch-ink { -webkit-text-stroke: .16em #141414; paint-order: stroke fill; filter: drop-shadow(0 .05em 0 #000a); }
+.ch-white { color: #fff; } .ch-yellow { color: #ffd91e; } .ch-green { color: #35e84f; } .ch-red { color: #ff2f25; } .ch-cyan { color: #4df0ff; }
+.ch-row { left: 60px; right: 60px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 30px; font-size: 92px; }
+.ch-row span { display: inline-block; }
+.ch-at { transform: translate(-50%, -50%); }
+.ch-at > * { transform-origin: 50% 50%; }
+.ch-timer { font-size: 104px; font-stretch: 88%; font-variant-numeric: tabular-nums; color: #fff8ef; padding: 18px 42px 22px; border-radius: 99px; background: linear-gradient(#ff5646, #d9140d 55%, #9c0604); box-shadow: 0 0 0 7px #4b0503, 0 0 34px #ff2a1c99, inset 0 5px 0 #ffffff55; text-shadow: 0 5px 0 #57100c, 0 0 5px #57100c; }
+.ch-count { font-size: 420px; }
+.ch-pause { display: flex; gap: 26px; } .ch-pause i { width: 54px; height: 170px; border-radius: 14px; background: linear-gradient(90deg, #ff3b30, #e00000); box-shadow: 0 0 0 5px #6d0000, 0 0 46px 12px #ff1a1acc; transform: skewX(-8deg); }
+.ch-sticker img { display: block; width: 100%; filter: drop-shadow(0 14px 22px #0009); }
+.ch-price { font-size: 190px; position: relative; } .ch-price em { position: absolute; left: -4%; right: -4%; top: 46%; height: 24px; background: #fff; border: 6px solid #141414; transform: rotate(-7deg); transform-origin: 0 50%; }
+.ch-level { font-size: 150px; font-stretch: 96%; color: #0f0f12; -webkit-text-stroke: 15px var(--c); paint-order: stroke fill; filter: drop-shadow(0 0 14px var(--c)) drop-shadow(0 0 40px var(--c)); }
+.ch-level span, .ch-tool span { display: inline-block; white-space: pre; }
+.ch-tool { font-style: normal; font-variant: small-caps; font-size: 128px; color: var(--c); -webkit-text-stroke: 14px #141414; paint-order: stroke fill; filter: drop-shadow(0 0 22px var(--c)); }
+.ch-hud { left: 0; right: 0; display: flex; justify-content: center; gap: 16px; }
+.ch-tile { position: relative; width: 138px; height: 138px; border-radius: 24px; border: 7px solid #fff; display: grid; place-items: center; box-shadow: 0 8px 0 #0006; font-size: 62px; color: #fff; overflow: hidden; }
+.ch-tile img { width: 82%; height: 82%; object-fit: contain; }
+.ch-tile.failed { background: linear-gradient(#ff5a49, #c3130c); } .ch-tile.active { background: linear-gradient(#fff06a, #ffc400); color: #1b1b1b; overflow: visible; box-shadow: 0 0 46px #ffe23a; } .ch-tile.locked { background: #6b6f78; border-color: #c9ccd2; } .ch-tile.done { background: linear-gradient(#4df06a, #12992c); }
+.ch-tile.locked > * { opacity: .55; filter: grayscale(1); }
+.ch-tile.failed::after { content: ''; position: absolute; inset: 14px; background: linear-gradient(45deg, transparent 45%, #fff 45% 55%, transparent 55%), linear-gradient(-45deg, transparent 45%, #fff 45% 55%, transparent 55%); }
+.ch-gauge { display: flex; align-items: flex-end; gap: 7px; position: relative; } .ch-gauge i { width: 46px; border-radius: 7px; border: 5px solid #141414; } .ch-gauge b { position: absolute; bottom: -22px; width: 12px; height: 190px; margin-left: -6px; border-radius: 6px; background: #fff; box-shadow: 0 0 0 5px #141414; }
+.ch-gauge u { position: absolute; top: -110px; font-size: 92px; text-decoration: none; transform: translateX(-50%); }
+.ch-cta { display: grid; place-items: center; } .ch-pill { font-style: normal; font-stretch: 92%; font-size: 96px; color: #fff; background: #f3120c; border-radius: 26px; padding: 32px 58px; box-shadow: 0 12px 34px #0007; } .ch-pill.done { background: #5c6068; }
+.ch-cta .ch-cursor { position: absolute; left: 60%; top: 55%; width: 110px; }
+.ch-eye { position: absolute; width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 50%; background: radial-gradient(#fff 15%, #ff5a3a 40%, #f00 70%); box-shadow: 0 0 60px 30px #ff1a08cc, 0 0 150px 70px #ff1a0877; }
+.ch-full { inset: 0; } .ch-hearts img { position: absolute; width: 130px; }

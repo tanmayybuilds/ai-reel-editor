@@ -1,0 +1,18 @@
+{
+  "style": "04-dark-ui-walkthrough",
+  "voice": {
+    "engine": "clone",
+    "sample": "Raw/Voice Sample/your-voice-sample.wav",
+    "language": "hi",
+    "exaggeration": 0.6,
+    "cfg": 0.8,
+    "indianEnglish": true,
+    "temperature": 0.8,
+    "sayVoice": "Rishi",
+    "gap": 0.12,
+    "speed": 1.15,
+    "maxPause": 0.12,
+    "maxSpeed": 1.25
+  },
+  "loudness": -14
+}

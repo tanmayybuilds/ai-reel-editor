@@ -4,6 +4,6 @@
 # 0.10.21 is the last release that has it with wheels for Windows, macOS and Linux:
 #   - 0.10.14, the version first tested, was removed from PyPI
 #   - 0.10.30 and later dropped `mp.solutions`
-# Its metadata asks for numpy<2, but it runs with numpy 2.4.6 (checked by setup/smoke_test.py),
+# Its metadata asks for numpy<2, but it runs with numpy 2.4.6 (smoke test passed on macOS, Dec 2026),
 # so its run-time dependencies are pinned in requirements.txt instead.
 mediapipe==0.10.21

@@ -25,17 +25,17 @@ SLOTS = ["light", "light2", "main", "mid", "deep", "white1", "white2", "white3",
 RGBA = ["mainRgb", "deepRgb", "glass1", "glass2", "shadow"]  # stored as "r, g, b"
 
 PRESETS = {
-    "cyan": {  # the template ships in this colour
+    "cyan": {  # Muse reel, 5 Nov 2026 (the template ships in this colour)
         "light": "#b8f6ff", "light2": "#7aeeff", "main": "#2ee6ff", "mid": "#12c4f5", "deep": "#0098e6",
         "white1": "#00b4e0", "white2": "#0077b6", "white3": "#00508a", "ink": "#00222e", "ink2": "#00476b",
         "dark1": "#0d3b55", "dark2": "#081c28", "dark3": "#04212f", "bg": "#0c1820",
         "mainRgb": "46, 230, 255", "deepRgb": "0, 152, 230", "glass1": "14, 28, 38", "glass2": "5, 10, 14", "shadow": "0, 14, 24"},
-    "lime": {  # high-contrast alternative
+    "lime": {  # Abliterated-model reel, 7 Nov 2026
         "light": "#efffb8", "light2": "#ddff7a", "main": "#c6ff3a", "mid": "#a8f01a", "deep": "#6fcf00",
         "white1": "#74c400", "white2": "#4a8f00", "white3": "#2f6200", "ink": "#172400", "ink2": "#3a5c00",
         "dark1": "#2c4a05", "dark2": "#121c04", "dark3": "#142104", "bg": "#121a08",
         "mainRgb": "198, 255, 58", "deepRgb": "111, 207, 0", "glass1": "22, 30, 12", "glass2": "8, 11, 4", "shadow": "10, 16, 0"},
-    "amber": {  # warm alternative
+    "amber": {  # Whitestair and Handy reels, 3-5 Nov 2026
         "light": "#ffd98a", "light2": "#ffcf6e", "main": "#ffb52e", "mid": "#ff9a1e", "deep": "#ff7a00",
         "white1": "#ffab1f", "white2": "#f07800", "white3": "#b34700", "ink": "#1c0f00", "ink2": "#7a3a00",
         "dark1": "#553a0d", "dark2": "#281c08", "dark3": "#2f2104", "bg": "#1e160d",

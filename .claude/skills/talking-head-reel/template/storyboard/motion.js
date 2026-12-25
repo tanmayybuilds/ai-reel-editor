@@ -16,7 +16,7 @@ const rise = (node, at, dur = .34) => ({node, at, dur, ease: EASE, frames: [{opa
 function bars(parent, count) { return Array.from({length: count}, () => el('i', '', parent)); }
 function heroLines(text) { return text.includes('|') ? text.split('|') : text.length > 12 && text.includes(' ') ? text.split(' ') : [text]; }
 
-// karaoke captions. Each word pops in on its spoken time; the word being spoken
+// reference karaoke reel (8 Nov 2026): karaoke captions. Each word pops in on its spoken time; the word being spoken
 // carries an accent box until the next word lands. Keywords ([text, at, 'key'|'red'|'gold']) keep their colour.
 const ACCENT = '#2ee6ff', ACCENT_INK = '#00222e';  // set_accent.py swaps these with the rest of the palette
 const ACCENT_RGB = [1, 3, 5].map(i => parseInt(ACCENT.slice(i, i + 2), 16)).join(',');
@@ -51,9 +51,9 @@ const CURVES = {
 };
 const ICONS = {
   bank: '<svg viewBox="0 0 64 64"><path fill="currentColor" d="M32 4 4 18v6h56v-6L32 4zM8 28h8v22H8zm14 0h8v22h-8zm12 0h8v22h-8zm14 0h8v22h-8zM4 54h56v6H4z"/></svg>',
-  shield: '<svg viewBox="0 0 64 64"><path fill="currentColor" d="M32 3 7 12v17c0 15 10.6 28.4 25 32 14.4-3.6 25-17 25-32V12L32 3z" opacity=".25"/><path fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M17 42l10-10 7 7 13-15m-9 0h9v9"/></svg>',
+  fund: '<svg viewBox="0 0 64 64"><path fill="currentColor" d="M32 3 7 12v17c0 15 10.6 28.4 25 32 14.4-3.6 25-17 25-32V12L32 3z" opacity=".25"/><path fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M17 42l10-10 7 7 13-15m-9 0h9v9"/></svg>',
   grad: '<svg viewBox="0 0 64 64"><path fill="#14131c" d="M32 10 2 24l30 14 30-14L32 10z"/><path fill="#14131c" d="M14 32v12c0 5 8 9 18 9s18-4 18-9V32L32 41 14 32z"/><path fill="none" stroke="#ffd36e" stroke-width="3" d="M56 27v16"/><circle cx="56" cy="45" r="4" fill="#ffd36e"/></svg>',
-  person: '<svg viewBox="0 0 64 64"><circle cx="32" cy="22" r="13" fill="currentColor"/><path fill="currentColor" d="M8 60c0-14 10.7-23 24-23s24 9 24 23z"/></svg>',
+  boy: '<svg viewBox="0 0 64 64"><circle cx="32" cy="22" r="13" fill="currentColor"/><path fill="currentColor" d="M8 60c0-14 10.7-23 24-23s24 9 24 23z"/></svg>',
   doc: '<svg viewBox="0 0 64 64"><path fill="currentColor" d="M14 4h26l14 14v42H14z" opacity=".9"/><path fill="none" stroke="#0c1820" stroke-width="4" stroke-linecap="round" d="M22 28h20M22 38h20M22 48h12"/></svg>',
   lens: '<svg viewBox="0 0 120 120"><circle cx="48" cy="48" r="34" fill="rgba(46, 230, 255,.22)" stroke="#0c1820" stroke-width="10"/><path stroke="#0c1820" stroke-width="16" stroke-linecap="round" d="M74 74l34 34"/></svg>',
   school: '<svg viewBox="0 0 64 64"><path fill="currentColor" d="M32 6 6 20v6h52v-6L32 6zM10 30h44v28H10z" opacity=".95"/><path fill="#0c1820" d="M27 42h10v16H27z"/></svg>'
@@ -61,8 +61,8 @@ const ICONS = {
 
 const builders = {
   cap(o, ctx) {
-    // Two styles. Default (house style): lead words blur in one by one, then the
-    // hero word wipes in. With `karaoke: true` (the second style): the lead sits in a frosted pill,
+    // Two styles. Default (house style, approved on VoiceStudio to Muse): lead words blur in one by one, then the
+    // hero word wipes in. With `karaoke: true` (approved on the reference karaoke reel): the lead sits in a frosted pill,
     // the word being spoken carries an accent box, keywords keep a colour ([text, at, 'key'|'red'|'gold']), and the
     // hero word lands with a scale-in plus a light sheen.
     const kara = !!o.karaoke;
@@ -225,7 +225,7 @@ const builders = {
     return strip;
   },
   repoScroll(o, ctx) {
-    // A real page, stitched from a screen recording, scrolling behind the hook.
+    // Real README, stitched from the screen recording, scrolling behind the danger line.
     const card = el('div', 'repo-scroll', ctx.root);
     const page = el('img', '', card);
     page.src = o.src;
@@ -330,7 +330,7 @@ const builders = {
     const input = el('div', 'comment-input', sheet);
     el('b', 'face', input, o.you ?? 'You');
     const typed = el('span', 'typed', input);
-    // o.times: one time per letter, e.g. when the speaker spells the word out (G-U-I-D-E).
+    // o.times: one time per letter, e.g. when the speaker spells the word out (R-E-S-P).
     [...o.text].forEach((c, i) => ctx.anims.push({node: el('span', '', typed, c), at: o.times ? o.times[i] : o.typeAt + i * .05, dur: .12, ease: BACK, frames: [{opacity: 0, transform: 'translateY(26px) scale(.6)'}, {opacity: 1, transform: 'none'}]}));
     const caret = el('i', 'caret', typed);
     const send = el('div', 'send', input);
@@ -345,12 +345,12 @@ const builders = {
     const posted = el('div', 'comment-row', sheet);
     el('b', 'face', posted, o.you ?? 'You');
     const body = el('div', 'row-text', posted);
-    el('small', '', body, o.when ?? 'now');
+    el('small', '', body, o.when ?? 'abhi');
     el('strong', '', body, o.keepCase ? o.text : o.text.toLowerCase());
     const heart = el('span', 'heart', posted, '♥');
     ctx.anims.push(rise(posted, o.sendAt + .04, .28), {node: heart, at: o.sendAt + .4, dur: .34, ease: BACK, frames: [{transform: 'scale(0)'}, {transform: 'scale(1.5)', offset: .6}, {transform: 'scale(1)'}]});
     const dm = el('div', 'dm-row', sheet);
-    el('b', 'dm-face', dm, o.initial ?? 'A');
+    el('b', 'dm-face', dm, o.initial ?? 'T');
     const dmText = el('div', 'row-text', dm);
     el('strong', '', dmText, o.dmTitle);
     el('small', '', dmText, o.dmNote);
@@ -373,7 +373,7 @@ const builders = {
   notify(o, ctx) {
     const row = el('div', 'notify', ctx.root);
     row.style.top = `${o.y}px`;
-    el('b', 'notify-dot', row, o.initial ?? 'A');
+    el('b', 'notify-dot', row, o.initial ?? 'T');
     const text = el('div', 'notify-text', row);
     el('strong', '', text, o.title);
     el('small', '', text, o.note);
@@ -416,14 +416,14 @@ const builders = {
     const card = el('div', 'price', ctx.root);
     card.style.top = `${o.y}px`;
     const head = el('div', 'price-head', card);
-    el('b', 'price-logo', head, o.initial ?? 'A');
+    el('b', 'price-logo', head, o.initial ?? 'W');
     el('span', 'price-name', head, o.name);
     el('small', 'price-plan', head, o.plan ?? '');
     const row = el('div', 'price-row', card);
     const amount = el('span', 'price-amount', row, '$0');
     el('span', 'price-unit', row, o.unit ?? '/ month');
     const strike = el('i', 'price-strike', card);
-    const stamp = el('b', 'price-stamp', card, o.stamp ?? 'NO');
+    const stamp = el('b', 'price-stamp', card, o.stamp ?? 'NAHI');
     ctx.anims.push(rise(card, o.in, .32));
     ctx.anims.push({node: strike, at: o.strikeAt, dur: .18, ease: EASE, frames: [{transform: 'rotate(-8deg) scaleX(0)'}, {transform: 'rotate(-8deg) scaleX(1)'}]});
     ctx.anims.push({node: stamp, at: o.strikeAt + .08, dur: .24, ease: BACK, frames: [{opacity: 0, transform: 'rotate(-12deg) scale(2.2)', filter: 'blur(10px)'}, {opacity: 1, transform: 'rotate(-12deg) scale(1)', filter: 'blur(0)'}]});
@@ -435,14 +435,14 @@ const builders = {
     });
     return card;
   },
-  // ---- Tech builders ----
+  // ---- New for the Muse reel ----
   tokenMeter(o, ctx) {
     // A glowing glass meter whose odometer digits roll from 0 to the full value, comma-grouped, with orbiting token
     // coins; an optional green FREE stamp lands at freeAt.
     const box = el('div', 'tmeter', ctx.root);
     box.style.top = `${o.y}px`;
     const ring = el('i', 'tmeter-spin', el('i', 'tmeter-glow', box));
-    el('small', 'tmeter-label', box, o.label ?? 'Tokens');
+    el('small', 'tmeter-label', box, o.label ?? 'Muse tokens');
     const row = el('div', 'tmeter-row', box);
     const digits = String(o.value).length, cols = [];
     for (let i = 0; i < digits; i++) {
@@ -571,9 +571,9 @@ const builders = {
     });
     return box;
   },
-  // ---- Story builders: charts, counters and cards. Everything depends only on t. ----
+  // ---- reference karaoke reel builders (8 Nov 2026): money-story graphics. Everything depends only on t. ----
   chart(o, ctx) {
-    // Glass card with a line chart that draws itself: "flat" (no growth), "down" (losing value),
+    // Glass card with a line chart that draws itself: "flat" (bank, next to nothing), "down" (inflation),
     // "compound" (exponential growth). Optional stat chips count up on their spoken word.
     const W = o.w ?? 940, H = o.h ?? 430, id = `c${++CHART_ID}`;
     const card = el('div', `chart-card ${o.tone ?? 'cyan'}`, ctx.root);
@@ -671,7 +671,7 @@ const builders = {
     return box;
   },
   nameCard(o, ctx) {
-    // Lower third: "I'm", the name wiping in, a credential line with a check, and a chip.
+    // Lower third: "I'm", the name wiping in, the licence line with a check, and the mum-of-two chip.
     const card = el('div', 'name-card', ctx.root);
     card.style.top = `${o.y}px`;
     const bar = el('i', 'name-bar', card);
@@ -685,7 +685,7 @@ const builders = {
     const chip = el('div', 'name-chip', text);
     const chipText = el('span', '', chip);
     capWords(chipText, o.chip, ctx);
-    for (let i = 0; i < (o.people ?? 0); i++) { const k = el('b', 'person', chip); k.innerHTML = ICONS.person; ctx.anims.push(pop(k, o.peopleAt + i * .12, .3)); }
+    const kids = Array.from({length: o.kids ?? 0}, (_, i) => { const k = el('b', 'kid', chip); k.innerHTML = ICONS.boy; ctx.anims.push(pop(k, o.kidsAt + i * .12, .3)); return k; });
     ctx.anims.push(rise(card, o.in, .32));
     ctx.anims.push({node: bar, at: o.in, dur: .3, ease: EASE, frames: [{transform: 'scaleY(0)'}, {transform: 'scaleY(1)'}]});
     ctx.anims.push(reveal(eyebrow, o.in, .18));
@@ -694,11 +694,11 @@ const builders = {
     return card;
   },
   profile(o, ctx) {
-    // A person card: avatar (a mortarboard can drop on), label, age counter, chips.
+    // A son's card: avatar (with a mortarboard dropping on when he graduates), label, age counter, chips.
     const card = el('div', `profile ${o.tone ?? 'gold'}`, ctx.root);
     card.style.top = `${o.y}px`;
     const av = el('div', 'pf-av', card);
-    el('div', 'pf-avatar', av).innerHTML = ICONS.person;
+    el('div', 'pf-avatar', av).innerHTML = ICONS.boy;
     if (o.capAt !== undefined) {
       const hat = el('b', 'pf-cap', av);
       hat.innerHTML = ICONS.grad;
@@ -725,7 +725,7 @@ const builders = {
     return card;
   },
   transfer(o, ctx) {
-    // First card -> lane with coins flying -> second card, which lights up on arrival.
+    // Bank card -> lane with RESP coins flying -> segregated fund card that lights up on arrival.
     const box = el('div', 'transfer', ctx.root);
     box.style.top = `${o.y}px`;
     const chip = el('div', 'tf-chip', box);
@@ -742,7 +742,7 @@ const builders = {
     const from = card(o.from, 'red');
     const lane = el('div', 'tf-lane', row);
     const track = el('i', 'tf-track', lane);
-    const coins = [0, 1, 2].map(i => el('b', 'tf-coin', lane, o.coin ?? '$'));
+    const coins = [0, 1, 2].map(i => el('b', 'tf-coin', lane, o.coin ?? 'RESP'));
     const to = card(o.to, 'cyan');
     ctx.anims.push({node: track, at: o.flyAt - .1, dur: .3, ease: EASE, frames: [{transform: 'scaleX(0)'}, {transform: 'scaleX(1)'}]});
     ctx.ticks.push(t => {
@@ -760,7 +760,7 @@ const builders = {
     return box;
   },
   darkBoard(o, ctx) {
-    // Full-screen deep accent board (covers the speaker, or anything baked into the footage).
+    // Full-screen deep accent board (covers the speaker and the source's own baked-in screenshot).
     const b = el('div', 'dark-board', ctx.root);
     el('i', 'db-grid', b);
     const glow = el('i', 'db-glow', b);
@@ -774,7 +774,7 @@ const builders = {
     return f;
   },
   proof(o, ctx) {
-    // A real screenshot tilting up into place; a ring lands on the number.
+    // The real screenshot the client showed, tilting up into place; a ring lands on the number.
     const card = el('div', 'proof', ctx.root);
     Object.assign(card.style, {left: `${o.x}px`, top: `${o.y}px`, width: `${o.w}px`});
     el('img', '', card).src = o.src;
@@ -794,7 +794,7 @@ const builders = {
     return card;
   },
   compare(o, ctx) {
-    // Two bars: a short one against a tall one.
+    // Two bars: the bank's 1.29% stub against the fund's 40%+ tower.
     const box = el('div', 'compare', ctx.root);
     Object.assign(box.style, {top: `${o.y}px`, height: `${o.h ?? 760}px`});
     for (const item of o.items) {
@@ -837,7 +837,7 @@ const builders = {
     return sheet;
   },
   statement(o, ctx) {
-    // A statement card; a magnifier glides to the hot row, which lights up.
+    // An RESP statement card; a magnifier glides to the rate-of-return row, which lights up with "?%".
     const card = el('div', 'statement', ctx.root);
     card.style.top = `${o.y}px`;
     const head = el('div', 'st-head', card);
@@ -882,6 +882,24 @@ const builders = {
       hand.style.transform = `translate(${x}px,${y}px) rotate(-12deg) scale(${press})`;
     });
     return hand;
+  },
+  brandLogo(o, ctx) {
+    const b = window.__STUDIO_BRAND__ || {};
+    const wrap = el('div', `brand-badge pos-${o.pos ?? 'top-right'}`, ctx.root);
+    if (o.x !== undefined) wrap.style.left = `${o.x}px`;
+    if (o.y !== undefined) wrap.style.top = `${o.y}px`;
+    if (o.w !== undefined) wrap.style.width = `${o.w}px`;
+    const src = o.src || b.logo;
+    if (src) {
+      const img = el('img', 'brand-badge-img', wrap);
+      img.src = src;
+    } else if (b.initial || o.text || b.handle) {
+      el('b', 'brand-badge-mark', wrap, o.initial ?? b.initial ?? 'A');
+    }
+    const label = o.text ?? (o.showHandle ? b.handle : '');
+    if (label) el('span', 'brand-badge-text', wrap, label);
+    ctx.anims.push(pop(wrap, o.at ?? o.in, .28));
+    return wrap;
   }
 };
 

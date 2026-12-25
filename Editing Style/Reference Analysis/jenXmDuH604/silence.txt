@@ -1,0 +1,6 @@
+silence_start: 4.428617
+silence_end: 4.813741 | silence_duration: 0.385125
+silence_start: 8.186463
+silence_end: 8.405578 | silence_duration: 0.219116
+silence_start: 9.900771
+silence_end: 10.173288 | silence_duration: 0.272517

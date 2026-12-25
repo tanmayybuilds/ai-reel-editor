@@ -1,0 +1,14 @@
+{
+  "enabledPlugins": {
+    "elevenlabs@elevenlabs": true
+  },
+  "extraKnownMarketplaces": {
+    "elevenlabs": {
+      "source": {
+        "source": "github",
+        "repo": "elevenlabs/plugin"
+      }
+    }
+  },
+  "theme": "auto"
+}

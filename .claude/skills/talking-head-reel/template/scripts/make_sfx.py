@@ -1,6 +1,6 @@
 """Synthesize the sound-effects track from the same timeline as the graphics.
 
-Stereo, layered sound design. The first version is kept as make_sfx_basic.py.
+Stereo, layered sound design (Whitestair reel, 4 Nov 2026). The first version is kept as make_sfx_basic.py.
 Every sound is generated here from the storyboard, so it lands on the same frame as its graphic:
   cuts          stereo whoosh panning across, alternating direction
   hero words    layered impact (sub drop + knock + air); red is a deeper boom, green adds a success chime
@@ -236,10 +236,10 @@ for index, beat in enumerate(board["beats"]):
                 add("reveal sparkle", hit + .05, sparkle(), .22)
             elif tone == "red":
                 add("hero boom", hit, impact(1.35), .55)
-            elif o.get("karaoke") and tone in ("green", "cyan"):  # karaoke captions: hit plus shimmer
+            elif o.get("karaoke") and tone in ("green", "cyan"):  # karaoke captions (reference karaoke reel): hit plus shimmer
                 add("hero hit", hit, impact(.95), .36)
                 add("hero shimmer", hit + .18, sparkle(.45), .13)
-            elif tone == "green":  # two-tier house captions
+            elif tone == "green":  # two-tier house captions (approved VoiceStudio to Muse)
                 add("hero hit", hit, impact(.9), .3)
                 add("success chime", hit + .02, chime([C6, G6], .07, .25), .14)
             elif tone == "gold":
@@ -285,7 +285,7 @@ for index, beat in enumerate(board["beats"]):
                 add("key", s + t_key, key(), .4, rng.uniform(-.2, .2))
             add("send swoosh", s + o["sendAt"], whoosh(.24, False), .3, (.3, .9))
             add("heart pop", s + o["sendAt"] + .4, pop(900), .22, .5)
-            if o["dmAt"] < beat["duration"]:  # a later dmAt means the DM row arrives in another beat
+            if o["dmAt"] < beat["duration"]:  # this reel's DM rows arrive in the next beat as notify rows
                 add("plane fly-by", s + o["dmAt"] - .34, whoosh(.42), .2, (.8, -.8))
                 add("dm chime", s + o["dmAt"], chime([E6, C7], .1, .3), .16)
         if kind in ("pill", "duo"):
@@ -321,7 +321,7 @@ for index, beat in enumerate(board["beats"]):
         if kind == "notify":
             add("notify swoosh", at - .1, whoosh(.24), .2, (.6, 0))
             add("dm chime", at + .05, chime([E6, C7], .1, .3), .15)
-        # ---- Tech builders ----
+        # ---- Muse reel builders ----
         if kind == "tokenMeter":
             add("meter rise", at - .05, whoosh(.36), .26, (-.3, .3))
             add("meter land", at + .32, impact(.6), .18)
@@ -372,7 +372,7 @@ for index, beat in enumerate(board["beats"]):
                 add("clock tick", t0, tick(2900 if k % 2 else 2100, .025), .16, .25 if k % 2 else -.25)
                 t0 += .14; k += 1
             add("tag pop", s + o.get("tagAt", o["in"] + .3), pop(700), .26, .5)
-        # ---- Story builders ----
+        # ---- reference karaoke reel builders (8 Nov 2026) ----
         if kind == "chart":
             add("card swoosh", at - .06, whoosh(.3), .22, (-.3, .2))
             add("card land", at + .3, impact(.5), .12)
@@ -412,8 +412,8 @@ for index, beat in enumerate(board["beats"]):
             add("name riser", s + o["nameAt"] - .3, riser(.3), .12)
             add("name sparkle", s + o["nameAt"] + .05, sparkle(.55), .2)
             add("check pop", s + o.get("checkAt", o["title"][0][1]), pop(880), .24)
-            for k in range(o.get("people", 0)):
-                add("person pop", s + o["peopleAt"] + k * .12, pop(620 + 160 * k), .26, .35)
+            for k in range(o.get("kids", 0)):
+                add("kid pop", s + o["kidsAt"] + k * .12, pop(620 + 160 * k), .26, .35)
         if kind == "profile":
             add("card swoosh", at - .05, whoosh(.32), .24, (-.4, .1))
             for k in range(8):
@@ -459,6 +459,76 @@ for index, beat in enumerate(board["beats"]):
             add("card pop", at + .3, pop(460), .2)
             add("lens glide", s + o["lensAt"], whoosh(.45, True, .6), .16, (.7, -.1))
             add("question ping", s + o["hotAt"], chime([A5, E6], .09, .25), .16)
+
+        # ---- faceless style 04 (Dark UI Walkthrough) builders, from faceless-reel/template/storyboard/styles.js ----
+        if kind == "device":
+            add("window rise", at - .04, whoosh(.4), .22, (-.2, .2))
+            add("device land", at + .5, impact(.5), .12)
+            if o.get("url"):
+                for k in range(len(o["url"])):
+                    add("key", s + o["typeAt"] + k * .045, key(), .3, rng.uniform(-.25, .25))
+                add("page load", s + o["loadAt"], whoosh(.28, False), .2)
+                add("load chime", s + o["loadAt"] + .05, chime([A5, E6], .08, .22), .12)
+            if o.get("scroll"):
+                add("scroll rise", s + o["scroll"]["at"], whoosh(min(1.2, o["scroll"].get("dur", 2) * .5)), .14, (.3, -.3))
+            for m in o.get("marks", []):
+                add("mark pop", s + m["at"], pop(700), .26, .2)
+            for tp in o.get("taps", []):
+                add("mouse click", s + tp["at"], click(), .5, .2)
+        if kind == "s4term":
+            add("window rise", at - .04, whoosh(.34), .18, (-.2, .2))
+            for ln in o["lines"]:
+                if ln.get("kind") == "cmd":
+                    for k in range(0, len(ln["text"]), 2):
+                        add("key", s + ln["at"] + k * o.get("cps", .028), key(), .22, rng.uniform(-.25, .25))
+                elif ln.get("kind") == "err":
+                    add("cross buzz", s + ln["at"], glide(180, 150, .18), .12)
+                elif ln.get("kind") in ("ok", "hot"):
+                    add("check chime", s + ln["at"], chime([C6, G6], .07, .22), .12)
+        if kind == "xcard":
+            add("window rise", at - .04, whoosh(.36), .2, (-.2, .2))
+            add("card land", at + .32, impact(.45), .12)
+            for m in o.get("marks", []):
+                add("mark pop", s + m["at"], pop(700), .24, .2)
+        if kind == "xlabel":
+            if o.get("kind") == "stamp":
+                add("stamp hit", s + o["at"], impact(.9), .3)
+            else:
+                add("label pop", s + o["at"], pop(560), .26, rng.uniform(-.3, .3))
+            if o.get("strikeAt") is not None:
+                add("cross buzz", s + o["strikeAt"], glide(180, 150, .18), .12)
+        if kind == "icard":
+            add("card pop", s + o["at"], pop(480 + rng.uniform(0, 260)), .26, rng.uniform(-.4, .4))
+            if o.get("xAt") is not None:
+                add("cross pop", s + o["xAt"], pop(300), .24)
+        if kind == "mascot":
+            add("mascot pop", s + o.get("at", o["in"]), pop(420), .22)
+        if kind == "xconnect":
+            for ln in o["lines"]:
+                add("line glide", s + ln[4], glide(500, 900, .3), .07)
+        if kind == "xline":
+            add("draw whoosh", s + o["at"], whoosh(min(1.0, o.get("dur", 1.2) * .7), True, .5), .1, (-.2, .2))
+        if kind == "s4chips":
+            for k, item in enumerate(o["items"]):
+                add("chip pop", s + item["at"], pop(520 + 130 * k), .28 if not item.get("hot") else .34, 0 if item.get("hot") else (-.3, .3)[k % 2])
+        if kind == "s4gauge":
+            add("counter pop", at, pop(500), .2)
+            for k in range(10):
+                add("count tick", s + o["at"] + k * o.get("dur", .9) / 11, pop(760 + 55 * k)[:n_of(.03)], .12)
+            add("counter land", s + o["at"] + o.get("dur", .9), impact(.8), .26)
+            add("bell", s + o["at"] + o.get("dur", .9) + .02, chime([C6, G6], .06, .3), .15)
+        if kind == "s4install":
+            add("card swoosh", at - .04, whoosh(.36), .22)
+            add("mouse click", s + o["tapAt"], click(), .55)
+            add("scan hum", s + o["tapAt"] + .1, hum(max(.2, o["doneAt"] - o["tapAt"] - .1)), .035)
+            add("done chime", s + o["doneAt"], chime([C6, E6, G6]), .17)
+        if kind == "s4cta":
+            add("sheet rise", s + o["pillAt"] - .05, whoosh(.34), .24)
+            for k in range(len(o["keyword"])):
+                add("key", s + o["typeAt"] + k * .08, key(), .4, rng.uniform(-.2, .2))
+            add("send swoosh", s + o["sendAt"], whoosh(.24, False), .3, (.3, .9))
+            add("plane fly-by", s + o["dmAt"] - .34, whoosh(.42), .2, (.8, -.8))
+            add("dm chime", s + o["dmAt"], chime([E6, C7], .1, .3), .16)
 
 track = track[:int(total * SR)]
 peak = float(np.abs(track).max())

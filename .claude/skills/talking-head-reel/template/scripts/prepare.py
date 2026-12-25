@@ -104,7 +104,7 @@ def face_track(source, duration, size):
 
 def plate_exposure(source, at, track, runs, lumas):
     """Warn when the empty-room frames at cleanPlate look under-exposed. Cameras often open dark and settle,
-    and the exposure shifts once someone sits down (on one shoot the empty room read about 12% darker than the talk;
+    and the exposure shifts once someone sits down (Handy: the empty room read about 12% darker than the talk;
     0.2 s was replaced with 1.8 s). A dark plate gives a dark, mismatched room behind the speaker."""
     import cv2
     span = CONFIG.get("cleanPlateSpan", 40) / CONFIG["fps"]  # how long render_scene reads the plate for
@@ -187,10 +187,7 @@ def main():
         else:
             print("no empty-room moment found: the matte falls back to segmentation only (softer edges)")
             if CONFIG.get("bgMode") == "room":
-                # Room mode blurs an empty-room plate behind the speaker, so it can't run without one.
-                CONFIG["bgMode"] = "plain"
-                print("  bgMode changed from room to plain: room mode needs a few seconds of empty frame. If the recording has "
-                      "one that was missed, set cleanPlate and bgMode: room in project.json by hand")
+                print("  room mode needs cleanPlate for analysis/talk-plate.jpg: set it by hand, or remove bgMode for the dark set")
         if CONFIG.get("cleanPlate") is not None:
             plate_exposure(source, CONFIG["cleanPlate"], track, runs, lumas)
     sheets(source, duration)

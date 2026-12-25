@@ -107,7 +107,7 @@ def guided(guide, src, r, eps):
 
 
 class MatteV3:
-    """Segmentation-led matte . The clean-plate difference leaked wherever the room
+    """Segmentation-led matte (Whitestair, 4 Nov 2026). The clean-plate difference leaked wherever the room
     resembled the speaker (white sleeve on a pale pink wall, switchboard edges by the hair), so here:
       1. selfie segmentation runs on a crop around the speaker (matteCrop), for more mask detail;
       2. a guided filter on the frame snaps the soft mask to real image edges (hair, sleeves);
@@ -178,7 +178,7 @@ def build_set(w, h):
 def room_backdrop(frame, face, w, h):
     """The real room, cover-scaled, heavily blurred and darkened: a portrait-mode background.
     Used when bgMode is "blur" in project.json, because matte errors over the same room are invisible.
-    frame is the empty room (analysis/talk-plate.jpg), never the live frame, or the speaker's own blur ghosts behind them."""
+    frame is the empty room (analysis/talk-plate.jpg), never the live frame, or the speaker's own blur ghosts behind him."""
     s = max(w / SW, h / SH) * 1.04
     sw, sh = int(SW * s), int(SH * s)
     x0 = int(np.clip(face[0] * s - w / 2, 0, sw - w))
@@ -226,7 +226,7 @@ _GRADE = {}
 
 
 def plain(frame, z, face, w, h, face_at=None):
-    """bgMode "plain": a portrait phone clip that already fills 9:16.
+    """bgMode "plain" (reference karaoke reel, 8 Nov 2026): a portrait phone clip that already fills 9:16.
     No matte: the frame is cover-scaled, framed on the face but clamped so no canvas ever shows,
     then graded (contrast, warmth, a little saturation, vignette) and sharpened for the upscale.
     Zoom 1.0 is the whole source frame; 1.1 to 1.45 are punch-ins."""
@@ -268,9 +268,9 @@ def compose(frame, m, z, face, backdrop, desk, w, h, rim=True, face_at=None, roo
     ty = face_y - face[1] * s
     if room is not None:
         # Video-call style: the live frame itself, lightly blurred, at exactly the speaker's scale and place.
-        # A thin band around the speaker is swapped for the empty room first, so no blurred copy of them
-        # haloes their edges. Canvas the camera never covered (above the frame) gets a softer, feathered fill.
-        # Masked (normalised) blur: only wall pixels are averaged, so their colours never bleed into a halo.
+        # A thin band around the speaker is swapped for the empty room first, so no blurred copy of him
+        # haloes his edges. Canvas the camera never covered (above the frame) gets a softer, feathered fill.
+        # Masked (normalised) blur: only wall pixels are averaged, so his colours never bleed into a halo.
         person_px = cv2.dilate((m > .05).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
         wall = cv2.resize(1 - person_px.astype(np.float32), (SW // 2, SH // 2), interpolation=cv2.INTER_AREA)[..., None]
         half = cv2.resize(frame, (SW // 2, SH // 2), interpolation=cv2.INTER_AREA).astype(np.float32)
@@ -288,7 +288,7 @@ def compose(frame, m, z, face, backdrop, desk, w, h, rim=True, face_at=None, roo
         valid = cv2.GaussianBlur(cv2.erode(valid, np.ones((9, 9), np.uint8)), (0, 0), 40 * k)[..., None]
         cover = max(h / SH, w / SW) * 1.05
         c = np.float32([[cover, 0, w / 2 - face[0] * cover], [0, cover, face_y - face[1] * cover]])
-        far = cv2.resize(cv2.GaussianBlur(wide, (0, 0), 6), (SW, SH))  # wall-only, so their hair never smears into it
+        far = cv2.resize(cv2.GaussianBlur(wide, (0, 0), 6), (SW, SH))  # wall-only, so his hair never smears into it
         fill = cv2.warpAffine(far, c, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
         out = inside * valid + fill * (1 - valid)
         person = cv2.warpAffine(frame, a, (w, h), flags=cv2.INTER_LANCZOS4).astype(np.float32)

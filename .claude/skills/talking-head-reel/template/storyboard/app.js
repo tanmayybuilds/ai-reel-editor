@@ -96,6 +96,7 @@ async function init() {
     const responses = await Promise.all([fetch('/api/storyboard'), fetch('/api/reviews')]);
     if (responses.some(response => !response.ok)) throw new Error('Could not open this project. Restart the local dashboard and reload.');
     [project, reviews] = await Promise.all(responses.map(response => response.json()));
+    window.__STUDIO_BRAND__ = {creator: project.creator || '', handle: project.handle || '', initial: project.creatorInitial || 'A', logo: project.brandLogo || ''};
     document.title = `${project.title} storyboard`;
     $('#title').textContent = project.title;
     $('#duration').textContent = `${(project.duration || 0).toFixed(1)}s`; $('#beat-count').textContent = project.beats.length;

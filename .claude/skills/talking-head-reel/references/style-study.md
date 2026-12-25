@@ -1,9 +1,12 @@
 # Studying style and writing the brand kit
 
-## Which videos to study
+## Which videos to study (Reference Approval Gate)
 
-- **References** the user names, or everything in `References/` when they say "study the references". The user's notes in `References/README.md` say what to borrow.
-- **Approved Videos**: the user's own finished edits. These outrank references on any conflict, because they show what the user accepted. If `Editing Style/Reference Analysis/<name>/` already exists for a video, reuse it rather than redo it.
+- **Never assume a reference without asking.** On a new setup or style refresh, ask the user to explicitly approve whether to:
+  1. study a **new/latest reference** they provide (`References/` or URL via `yt-dlp`),
+  2. use **specific available reference studies** already in `Editing Style/Reference Analysis/` (and/or `Editing Style/Challenge Style Kit/`), or
+  3. blend both.
+- **Approved Videos**: the user's own finished edits (if any exist locally). These outrank references on any conflict, because they show what the user accepted. If `Editing Style/Reference Analysis/<name>/` already exists for a video, reuse it rather than redo it.
 
 ## Running the study
 
@@ -31,7 +34,7 @@ For each item, note what the reference does and how this studio can do it with o
 1. **The look in one line.** For example: "Premium talking head in a dark, warm set, with bright clean graphics landing exactly on the spoken word."
 2. **Colour.** Background, accents and their jobs (which colour means danger, proof or default emphasis).
 3. **Type.** Hero font (weight, width, italic, case), lead-line font, sizes at 1080x1920. Map them to open fonts available as local woff2 files. The template ships Archivo (900, width 125, italic) and Instrument Sans.
-4. **Captions.** Tiers, placement, how words appear, how many on screen, and the language and spelling.
+4. **Captions.** Tiers, placement, how words appear, how many on screen, and the language and spelling from `studio.json` (for example English, or Romanized Hinglish).
 5. **Camera.** Zoom range, punch-in speed, how often framing changes, and transitions (the reference's blur-in, for example).
 6. **Pacing.** Average shot length, pause tolerance and loudness.
 7. **Motion graphics kit.** Each recurring move, when it appears and what triggers it. Map each to a catalogue type in `storyboard.md`, or plan a new builder.

@@ -1,8 +1,8 @@
 # Installing the studio tools
 
-The installers do all of this for you: `setup/install.ps1` on Windows, `setup/install.sh` on macOS and Linux. This page lists what they install, so you can do it by hand, fix a failed step, or install on a machine where the scripts don't work.
+The installers do all of this for you: `setup/install.ps1` on Windows (see also `setup/WINDOWS-SETUP.md`), `setup/install.sh` on macOS and Linux. This page lists what they install, so you can do it by hand, fix a failed step, or install on a machine where the scripts don't work.
 
-**Tested on:** macOS on Apple silicon with Python 3.11 (fresh install, smoke test and a full export). The current versions have not been re-tested on Windows or tested on Linux.
+**Tested on:** Windows 11 x64 (FFmpeg 9.0.2, Node 26.8.1, Python 3.11.9). The macOS and Linux installer mirrors the Windows steps but has not been run on those systems yet.
 
 **Disk:** about 1.5 GB for the tools (Python venv 700 MB, models 190 MB, node_modules 150 MB, whisper.cpp 30 MB, yt-dlp 25 MB), plus room for footage and renders.
 **RAM:** 8 GB works (renders use one worker; close other apps). 16 GB is comfortable.
@@ -14,12 +14,13 @@ The installers do all of this for you: `setup/install.ps1` on Windows, `setup/in
 | --- | --- | --- | --- | --- |
 | 1 | FFmpeg + FFprobe | 5.1 or newer (tested 9.0.2) | system PATH | every cut, encode, loudness and contact sheet |
 | 1 | Node.js | 20.19 or newer | system PATH | the storyboard server and the overlay renderer |
-| 1 | Python | 3.11 or 3.12 (tested 3.11) | system | only to create the venv (MediaPipe 0.10.21 has no 3.13 wheels) |
+| 1 | Python | 3.10 to 3.12 (tested 3.11) | system | only to create the venv (MediaPipe 0.10.21 has no 3.13 wheels) |
 | 1 | Google Chrome | any recent | system, or Chrome for Testing in `Tools/chrome` | headless rendering of the motion layer |
 | 2 | whisper.cpp | v1.9.2 | `Tools/whisper.cpp/Release` (Windows zip) or `Tools/whisper.cpp/build/bin` (source build) or Homebrew | local speech-to-text with word times |
-| 3 | Whisper models | small q5_1, Silero VAD v6.2.0 | `Tools/models` | transcription and voice-activity detection |
+| 3 | Whisper models | small q5_1, Silero VAD v6.2.0, optional base | `Tools/models` | transcription and voice-activity detection |
 | 4 | yt-dlp | 2026.10.26 | `Tools/bin` | downloading reference videos |
-| 5 | npm packages | puppeteer-core 25.16 | `Tools/node_modules` (`npm ci`) | driving Chrome |
+| 5 | npm packages | puppeteer-core 25.16, HyperFrames 0.9.4 | `Tools/node_modules` (`npm ci`) | driving Chrome; HyperFrames is an optional HTML video tool |
+| 5 | Remotion (optional) | 4.0.540 | `Tools/Remotion/node_modules` | optional React video studio |
 | 6 | Python venv | see `setup/requirements.txt`, plus MediaPipe from `setup/requirements-nodeps.txt` (installed with `--no-deps`) | `Tools/vision-venv` | numpy, OpenCV, MediaPipe (face tracking, matte), SciPy (SFX synthesis), Pillow |
 | 7 | `Tools/paths.json` | — | written by the installer | tells every script where whisper-cli, Chrome and Python are |
 

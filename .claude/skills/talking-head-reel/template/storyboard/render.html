@@ -7,6 +7,7 @@
 <script>
 (async () => {
   const project = await (await fetch('/api/storyboard')).json();
+  window.__STUDIO_BRAND__ = {creator: project.creator || '', handle: project.handle || '', initial: project.creatorInitial || 'A', logo: project.brandLogo || ''};
   const stage = new Stage(document.querySelector('#stage'), project.beats, document.querySelector('#v'));
   await document.fonts.ready;
   stage.fit();

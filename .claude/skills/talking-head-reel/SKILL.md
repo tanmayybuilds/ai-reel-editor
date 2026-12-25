@@ -5,7 +5,7 @@ description: Edit a raw talking-head recording from this studio's Raw folder int
 
 # Talking-head reel
 
-This skill turns one locked-off camera recording, plus an optional voiceover and assets, into a fast, premium vertical reel. Every camera move, caption and graphic lands on a spoken word. `references/examples/build_storyboard.py` is a small generator that times everything from the speech evidence.
+This skill turns one locked-off camera recording, plus an optional voiceover and assets, into a fast, premium vertical reel. Every camera move, caption and graphic lands on a spoken word. The workflow was built and proven over several reels the creator approved as final. One of them is a worked example in `references/examples/`: `voicestudio-storyboard.json` (13 beats) and `build_storyboard_muse.py` (a storyboard generated from speech evidence).
 
 There are two gates, and the user expects both:
 
@@ -23,14 +23,14 @@ If `studio.json` is missing, the studio has not been set up yet. Follow Part A o
 
 ## What the user cares about
 
-Treat these as the brief behind every request, unless the profile says otherwise.
+These came from real review notes on past edits. Treat them as the brief behind every request, unless the profile says otherwise.
 
 - **Graphics only for what is spoken.** Every motion graphic has a trigger word in the dialogue, listed on its storyboard card. If nobody says it, it does not appear. Filler graphics get called out as unnecessary.
-- **The best takes, not the first ones.** Creators record retakes. Pick takes where every word is right and the delivery is confident, which is usually a later take. Check the wording against what the creator meant, not just what Whisper heard. A take with a missing or doubled word loses, even if it sounds good. If the user believes a better take exists, scan both tracks end to end before saying it doesn't.
+- **The best takes, not the first ones.** Creators record retakes. Pick takes where every word is right and the delivery is confident, which is usually a later take. Check the wording against what the creator meant, not just what Whisper heard. For example, "clone sakte ho" was rejected because the intended line was "clone kar sakte ho". If the user believes a better take exists, scan both tracks end to end before saying it doesn't.
 - **Complete thoughts.** Never end a beat mid-sentence.
-- **Beautiful captions in the profile's caption language.** Caption every spoken word. In the default two-tier style, a small lead line reveals word by word, and one big hero word carries the key idea. For Romanized captions, use Latin script, with English words in English spelling.
+- **Beautiful captions in the profile's caption language.** Caption every spoken word. In the default two-tier style, a small lead line reveals word by word, and one big hero word carries the key idea. For Romanized captions (such as Hinglish), use Latin script, with English words in English spelling.
 - **A camera that moves.** Use punch-ins on key words, slow pushes on tension, a different framing on every cut, and a short blur-in at each cut.
-- **Premium, real visuals.** Use real screenshots, real repos and real numbers from the supplied assets. Key moments get standout graphics, such as a link spoken aloud or a comment call to action.
+- **Premium, real visuals.** Use real screenshots, real repos and real numbers from the supplied assets. Key moments get standout graphics, such as a link spoken aloud or a comment call to action. "Not up to the mark" feedback meant the graphic looked plain.
 - **Hooks that grab in the first 3 seconds.** If the speaker's face looks wrong in a hook (cropped, awkward), replace that beat with a full motion graphic.
 - **Feedback lives in the text, not the status.** Users write notes even on beats they approve. Read every note in `reviews.json` before rendering.
 
@@ -82,7 +82,7 @@ Then read `references/takes-and-cuts.md` and run `scripts/list_takes.py vo` (and
 
 ### 4. Plan the beats and cut
 
-Write `edit-plan.json` (dialogue segments per beat) and the storyboard. For more than a few beats, generate the storyboard with a `scripts/build_storyboard.py` (see `references/examples/build_storyboard.py`) rather than editing `storyboard.json` by hand. Read `references/storyboard.md` for both formats, the camera model, the full motion-graphics catalogue and the layout map.
+Write `edit-plan.json` (dialogue segments per beat) and the storyboard. For more than a few beats, generate the storyboard with a `scripts/build_storyboard.py` (see `references/examples/build_storyboard_muse.py`) rather than editing `storyboard.json` by hand. Read `references/storyboard.md` for both formats, the camera model, the full motion-graphics catalogue and the layout map.
 
 Run `scripts/cut_audio.py`. It cuts the dialogue on whole frames, loudness-normalises it, re-transcribes every beat into `analysis/speech-evidence/`, and writes the beat timings into the storyboard. **Read the evidence line for every beat.** It is the only proof that no word was lost, doubled or wrong. Use its word times for caption and graphic timing. Repeat until every beat says exactly the intended line.
 
@@ -121,11 +121,11 @@ Send the export to the user, or give its path. Report what changed, what you ver
 - **Every overlay animation is paused and seeked.** With the Web Animations API (WAAPI), keyframes using `fill: both` show their first frame before the start time. Builders that must stay invisible until their time need a leading `opacity: 0` keyframe.
 - **The server re-reads `storyboard.json` on every request.** After an edit, reload the page. The final overlay render loads from the same server, so it must be running on the project's port.
 - **Room mode needs a talk plate.** `render_scene.py` writes `analysis/talk-plate.jpg` (`talkPlate: true`). Without it, room mode silently falls back to the dark set. Choose a clean-plate frame with settled exposure, because cameras start dark.
-- **Language per video.** The speaker may not use the studio's usual language. Check the first seconds, then pass `new_project.py --language en` (or `hi`, and so on). Whisper in the wrong language produces garbage, not just errors.
+- **Language per video.** A client may not speak the studio's language. Check the first seconds, then pass `new_project.py --language en` (or `hi`, and so on). Whisper in the wrong language produces garbage, not just errors.
 - **Loudness can land short.** If `assemble.py` reports well under -14 LUFS (single-pass loudnorm stops short under the true-peak ceiling), add limiter, gain, limiter on the final audio and remux, then re-check. Never just raise the gain into clipping.
 - **The camera keeps rolling.** Speakers stand up or reach for the camera after the last line, so end the last beat before that, or cover it with an end card.
 - **FFmpeg 5.1+ is needed.** FFmpeg 9 removed `-vsync`, so use `-fps_mode`.
-- **Non-ASCII in scripts.** Edit `.py` files with an editor tool, not with PowerShell `Get-Content`/`Set-Content`, which turns `€`, `–` and `’` into mojibake.
+- **Non-ASCII in scripts.** Edit `.py` files with an editor tool, not with PowerShell `Get-Content`/`Set-Content`, which turns `₹`, `–` and `’` into mojibake.
 - **Never delete or overwrite the user's material.** That covers raw files, old brand kits, earlier exports and old projects. Version new outputs. If a cleanup is blocked by a safety check, leave the file and say so.
 - **Real over invented.** Product screens, star counts and commands come from the supplied assets or the real page. If a graphic needs a fact nobody said, put it on the card and flag it to the user. Use logos unaltered.
 
@@ -134,10 +134,10 @@ Send the export to the user, or give its path. Report what changed, what you ver
 - `scripts/check_setup.py`, `new_project.py`, `study_reference.py`, `set_accent.py`, `studio_paths.py`: run from the studio folder.
 - `template/`: copied into every new project.
   - `scripts/`: `prepare`, `list_takes`, `cut_audio`, `render_scene` (room mode, MatteV3, talk plate), `render_overlay.cjs`, `qa_sheet.cjs`, `make_sfx` (layered stereo SFX; `make_sfx_basic` is the plainer first version), `assemble`, `stitch_scroll`, and the shared `project.py`.
-  - `storyboard/`: the dashboard and motion layer, with fonts. Its accent (cyan by default) is recorded in `storyboard/accent.json`. Builders include `typer`, `price`, `tokenMeter`, `codeFlap`, `timeline`, `stepRail` and `offerTimer`, and `chart`, `counter`, `progress`, `nameCard`, `profile`, `transfer`, `darkBoard`, `flash`, `proof`, `compare`, `sheetList` and `statement`, plus karaoke captions (`cap` with `karaoke: true`).
+  - `storyboard/`: the dashboard and motion layer, with fonts. Its accent (cyan by default) is recorded in `storyboard/accent.json`. Builders include `typer`, `price`, `tokenMeter`, `codeFlap`, `timeline`, `stepRail` and `offerTimer` (Muse), and `chart`, `counter`, `progress`, `nameCard`, `profile`, `transfer`, `darkBoard`, `flash`, `proof`, `compare`, `sheetList` and `statement` (reference karaoke), plus karaoke captions (`cap` with `karaoke: true`).
   - Defaults: the real room lightly blurred (`bgMode: "room"`) and layered SFX. `bgMode: "plain"` (`new_project.py --bg plain`) shows the whole graded frame with no matte, for portrait phone clips. All of this is already in the template, so don't copy scripts from an older project.
 - `references/style-study.md`: studying references and writing the brand kit.
 - `references/takes-and-cuts.md`: sync, the take map, choosing takes, `edit-plan.json`, evidence.
 - `references/storyboard.md`: `storyboard.json`, the camera, the overlay catalogue, layout and design rules, review rounds.
 - `references/render-and-deliver.md`: final render, QA, the delivery message, approval.
-- `references/examples/`: a small storyboard generator.
+- `references/examples/`: a complete approved storyboard and a storyboard generator.

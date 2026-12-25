@@ -1,9 +1,11 @@
 # Prompt for a new reel
 
-Put the footage in `Raw/<FOLDER NAME>/`: the camera file, an optional separate voiceover, and an `Assets/` folder with screenshots and screen recordings of everything you mention. Then open a new chat with your AI agent on the studio folder and paste the prompt below. Replace everything in angle brackets and delete the lines you don't need.
+Put your material in `Raw\<FOLDER NAME>\` (camera file, optional separate voiceover, and an `Assets\` folder with screenshots/screen recordings—or just drop photos/clips for `property-tour-reel`, or start from a topic/link for `faceless-reel`). Then open a new chat with your AI agent on the studio folder and paste one of the prompts below.
+
+## Talking-head or podcast-window reel
 
 ```
-Use the talking-head-reel skill.
+Use the talking-head-reel skill.   (or: Use the podcast-window-reel skill.)
 
 Edit the video in Raw/<FOLDER NAME>. Use everything in that folder: the camera file, the separate voiceover (if any), and every screenshot and screen recording in Assets.
 Topic: <what the video is about, in one or two lines>.
@@ -11,9 +13,10 @@ Link / repo: <e.g. https://github.com/owner/repo, or "none">.
 CTA: <e.g. "comment GUIDE and I'll DM the link", or "none">.
 Correct wording: <optional: key lines as they should be said, or "use my best takes">.
 
-Style:
-- Follow studio.json and Brand Kit/brand-kit.md, and match the videos in Approved Videos (study them frame by frame before planning).
-- Accent colour: <keep the current one | use COLOUR | choose one that complements the product's own UI and stays clear of red and green>.
+Style & Branding:
+- Follow studio.json and Brand Kit/brand-kit.md ({{Brand name}} · {{@handle}} · {{personality}}).
+- Logo: {{logo placement rule}}.
+- Accent colour: <keep the current {{accent name}} | use COLOUR | choose one that complements the product's own UI and stays clear of red and green>.
 - Captions in {{caption language}} for every word, with one hero word per line, never covering my mouth.
 
 Takes and audio:
@@ -35,15 +38,16 @@ Process:
 - Copy it to Approved Videos only after I approve it.
 ```
 
+## Faceless / animated reel (no camera video needed)
+
+```
+Use the faceless-reel skill.
+Topic / link: <topic, GitHub repo, or product URL>.
+Ask me which of the 6 saved styles to use (01 Mascot Desk, 02 Cartoon City News, 03 Build-Up 3D, 04 Dark UI Walkthrough, 05 Line-Art Story, 06 Toon World Saga) before writing the script, use my local voice clone (or system/recorded voice), and follow studio.json and Brand Kit/brand-kit.md.
+```
+
 ## Short version
 
 ```
-Use the talking-head-reel skill to edit Raw/<FOLDER NAME> with its voiceover and Assets. Topic: <topic>. Link: <link>. CTA: <cta>. House style from studio.json and the brand kit. Best takes only, storyboard first.
+Use the talking-head-reel skill to edit Raw/<FOLDER NAME> with its voiceover and Assets. Topic: <topic>. Link: <link>. CTA: <cta>. House style from studio.json and Brand Kit/brand-kit.md. Best takes only, storyboard first.
 ```
-
-## Tips for the recording
-
-- Record a few seconds of the empty frame (no one in shot), with the lights already settled. The matte and the blurred room come out cleaner.
-- If you record a separate voiceover, start it together with the camera, so they sync automatically.
-- Scroll screen recordings slowly, with large text on screen. Graphics are built only from real material, and bigger text makes sharper crops.
-- If you retake a line, say the whole sentence again rather than starting mid-line.

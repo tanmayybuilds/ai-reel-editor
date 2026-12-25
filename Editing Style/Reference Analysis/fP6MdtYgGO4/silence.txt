@@ -1,0 +1,2 @@
+silence_start: 40.550729
+silence_end: 40.686646 | silence_duration: 0.135917

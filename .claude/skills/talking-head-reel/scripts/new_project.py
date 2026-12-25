@@ -52,7 +52,7 @@ def main():
     ap.add_argument("--voiceover", help="audio file with the clean dialogue, or 'none' to use the camera audio")
     ap.add_argument("--edit-dir")
     ap.add_argument("--port", type=int)
-    ap.add_argument("--language", help="whisper language for this video (en, hi, ...), overriding studio.json")
+    ap.add_argument("--language", help="whisper language for this video (en, hi, ...), overriding studio.json, e.g. a client who speaks English")
     ap.add_argument("--bg", choices=["room", "set", "plain"], help="background mode for this video, overriding studio.json")
     args = ap.parse_args()
 
@@ -120,7 +120,7 @@ def main():
         "cleanPlate": None,
         # House default: the real room lightly blurred (video-call look), MatteV3, and a talk plate for room mode.
         # "set" puts a cutout of the speaker on a dark shelf set instead (needs a clean empty-room frame).
-        # "plain" shows the whole graded frame with no matte, for portrait phone clips.
+        # "plain" shows the whole graded frame with no matte, for portrait phone clips (reference karaoke reel).
         "bgMode": args.bg or profile.get("background", "room"),
         "bgBlur": profile.get("bgBlur", 5),
         "matte": "v3",
@@ -132,10 +132,33 @@ def main():
     }
     (edit / "project.json").write_text(json.dumps(config, indent=2), encoding="utf8")
     (edit / "edit-plan.json").write_text(json.dumps({"beats": []}, indent=2), encoding="utf8")
-    # The dashboard tags caption text with this language (e.g. hi-Latn for Hindi in Latin letters).
+    # The dashboard tags caption text with this language (e.g. hi-Latn for Romanized Hinglish).
     lang = config["language"] if config["language"] != "auto" else "en"
     roman = "roman" in str(profile.get("captionLanguage", "")).lower() and not args.language
-    board = {"title": title, "video": "media/rough-cut.mp4", "styleLine": "", "note": "", "duration": 0,
+    creator = profile.get("creator") or ""
+    handle = profile.get("handle") or ""
+    initial = (creator.strip()[:1] or handle.lstrip("@").strip()[:1] or "A").upper()
+    brand_logo = None
+    brand_dir = studio / "Brand Kit"
+    assets_dir = edit / "storyboard" / "assets"
+    assets_dir.mkdir(parents=True, exist_ok=True)
+    for existing in assets_dir.glob("brand-logo.*"):
+        brand_logo = f"assets/{existing.name}"
+        break
+    if not brand_logo:
+        logo_cfg = profile.get("logo")
+        logo_hint = logo_cfg.get("file") if isinstance(logo_cfg, dict) else logo_cfg
+        candidates = ([Path(logo_hint) if Path(logo_hint).is_absolute() else studio / logo_hint] if logo_hint else []) + [
+            f for pat in ("logo.*", "brand-logo.*", "logo/*", "brand/*") for f in sorted(brand_dir.glob(pat))
+        ]
+        for cand in candidates:
+            if cand.is_file() and cand.suffix.lower() in {".png", ".svg", ".jpg", ".jpeg", ".webp"}:
+                dst_logo = assets_dir / f"brand-logo{cand.suffix.lower()}"
+                shutil.copy2(cand, dst_logo)
+                brand_logo = f"assets/{dst_logo.name}"
+                break
+    board = {"title": title, "creator": creator, "handle": handle, "creatorInitial": initial, "brandLogo": brand_logo,
+             "video": "media/rough-cut.mp4", "styleLine": "", "note": "", "duration": 0,
              "captionLang": f"{lang}-Latn" if roman else lang, "beats": []}
     (edit / "storyboard.json").write_text(json.dumps(board, indent=2), encoding="utf8")
     for folder in ("analysis", "media"):

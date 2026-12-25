@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
 # Installs everything the AI reel studio needs on macOS (Homebrew) or Debian/Ubuntu Linux (apt).
 # Safe to re-run: finished steps are skipped. Run from the studio folder (the repo root):
-#   bash setup/install.sh [--skip-system]
+#   bash setup/install.sh [--skip-system] [--with-remotion] [--base-model] [--hyperframes-skills] [--with-mcp]
+# NOTE: written to mirror setup/install.ps1, which is the tested path. Report problems in the repo's issues.
 set -euo pipefail
 
-SKIP_SYSTEM=0
+SKIP_SYSTEM=0; WITH_REMOTION=0; BASE_MODEL=0; HF_SKILLS=0; WITH_MCP=0
 for a in "$@"; do
   case "$a" in
     --skip-system) SKIP_SYSTEM=1 ;;
+    --with-remotion) WITH_REMOTION=1 ;;
+    --base-model) BASE_MODEL=1 ;;
+    --hyperframes-skills) HF_SKILLS=1 ;;
+    --with-mcp) WITH_MCP=1 ;;
     *) echo "unknown option $a"; exit 2 ;;
   esac
 done
@@ -20,7 +25,7 @@ cd "$STUDIO"
 step() { printf '\n\033[36m==> %s\033[0m\n' "$1"; }
 ok() { printf '    \033[32mok\033[0m  %s\n' "$1"; }
 have() { command -v "$1" >/dev/null 2>&1; }
-json() { "$PY" -c "import json,sys; d=json.load(open('$STUDIO/setup/versions.json')); print(eval(sys.argv[1]))" "$1"; }
+json() { python3 -c "import json,sys; d=json.load(open('$STUDIO/setup/versions.json')); print(eval(sys.argv[1]))" "$1"; }
 
 sha256() { if have sha256sum; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
 get_verified() {  # url dest sha
@@ -33,10 +38,10 @@ get_verified() {  # url dest sha
 }
 
 find_python() {
-  for v in 3.11 3.12; do
+  for v in 3.11 3.12 3.10; do
     if have "python$v"; then command -v "python$v"; return; fi
   done
-  if have python3 && python3 -c 'import sys; sys.exit(0 if (3,11) <= sys.version_info[:2] <= (3,12) else 1)'; then command -v python3; return; fi
+  if have python3 && python3 -c 'import sys; sys.exit(0 if (3,10) <= sys.version_info[:2] <= (3,12) else 1)'; then command -v python3; return; fi
 }
 
 find_chrome() {
@@ -68,7 +73,7 @@ if [ "$SKIP_SYSTEM" = 0 ]; then
 fi
 for c in ffmpeg ffprobe node npm; do have "$c" || { echo "$c not found"; exit 1; }; ok "$c -> $(command -v $c)"; done
 PY="$(find_python || true)"
-[ -n "$PY" ] || { echo "Python 3.11 or 3.12 not found. Install python3.11."; exit 1; }
+[ -n "$PY" ] || { echo "Python 3.10-3.12 not found (MediaPipe 0.10.14 needs it). Install python3.11."; exit 1; }
 ok "python -> $PY"
 mkdir -p "$TOOLS/bin" "$TOOLS/models" "$TOOLS/downloads"
 
@@ -92,6 +97,7 @@ step "3/7  Whisper models"
 N="$(json "len(d['models'])")"
 for i in $(seq 0 $((N - 1))); do
   FILE="$(json "d['models'][$i]['file']")"
+  if [ "$FILE" = "ggml-base.bin" ] && [ "$BASE_MODEL" = 0 ]; then echo "    skip ggml-base.bin (optional; --base-model)"; continue; fi
   get_verified "$(json "d['models'][$i]['url']")" "$TOOLS/models/$FILE" "$(json "d['models'][$i]['sha256']")"
 done
 
@@ -103,8 +109,14 @@ chmod +x "$TOOLS/bin/yt-dlp"
 echo "--js-runtimes node" > "$TOOLS/bin/yt-dlp.conf"
 
 # -------------------------------------------------------------------------------------------------------------
-step "5/7  Node packages (puppeteer-core)"
+step "5/7  Node packages (puppeteer-core, HyperFrames)"
 if [ -d "$TOOLS/node_modules/puppeteer-core" ]; then ok "Tools/node_modules already installed"; else (cd "$TOOLS" && npm ci --no-audit --no-fund); ok "npm ci"; fi
+if [ "$HF_SKILLS" = 1 ]; then
+  (cd "$TOOLS/HyperFrames" && "$TOOLS/node_modules/.bin/hyperframes" skills update) && ok "hyperframes skills" || echo "    !! hyperframes skills update failed"
+fi
+if [ "$WITH_REMOTION" = 1 ]; then
+  if [ -d "$TOOLS/Remotion/node_modules/remotion" ]; then ok "Remotion already installed"; else (cd "$TOOLS/Remotion" && npm ci --no-audit --no-fund); ok "Remotion"; fi
+fi
 
 # -------------------------------------------------------------------------------------------------------------
 step "6/7  Python vision venv"
@@ -130,4 +142,7 @@ json.dump({"os": "$( [ "$OS" = Darwin ] && echo macos || echo linux )", "whisper
 EOF
 ok "Tools/paths.json"
 "$VENV_PY" "$STUDIO/.claude/skills/talking-head-reel/scripts/check_setup.py" || true
+if [ "$WITH_MCP" = 1 ]; then
+  bash "$STUDIO/setup/install_mcp.sh"
+fi
 printf '\nIn each new terminal, run:  source Tools/activate.sh\n'

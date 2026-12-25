@@ -1,0 +1,1341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Reel Studio — Complete Workflow, Offline vs Cloud &amp; How It Actually Works</title>
+<style>
+  :root {
+    --bg: #080b0f;
+    --bg-elev: #0f141b;
+    --bg-card: #131a23;
+    --bg-soft: #18212d;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(46, 230, 255, 0.35);
+    --text: #eef4f8;
+    --muted: #93a4b6;
+    --dim: #667788;
+    --cyan: #2ee6ff;
+    --cyan-dim: rgba(46, 230, 255, 0.12);
+    --cyan-deep: #0098e6;
+    --green: #35d07f;
+    --green-dim: rgba(53, 208, 127, 0.12);
+    --amber: #ffb84d;
+    --amber-dim: rgba(255, 184, 77, 0.13);
+    --red: #ff4b6e;
+    --red-dim: rgba(255, 75, 110, 0.12);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167, 139, 250, 0.12);
+    --radius: 16px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(900px 500px at 15% -5%, rgba(46, 230, 255, 0.10), transparent 60%),
+      radial-gradient(800px 500px at 90% 10%, rgba(53, 208, 127, 0.06), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Navigation */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    backdrop-filter: blur(14px);
+    background: rgba(8, 11, 15, 0.82);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-size: 15px;
+  }
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 14px var(--cyan);
+  }
+  .nav-links {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 11px;
+    border-radius: 999px;
+    transition: background .15s, color .15s;
+  }
+  .nav-links a:hover {
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+  }
+
+  /* Container & sections */
+  .wrap {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 0 24px 96px;
+  }
+  section {
+    padding-top: 64px;
+    scroll-margin-top: 72px;
+  }
+  .section-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--cyan);
+    margin-bottom: 10px;
+  }
+  h2 {
+    margin: 0 0 10px;
+    font-size: clamp(24px, 3vw, 32px);
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  .section-lead {
+    margin: 0 0 28px;
+    color: var(--muted);
+    max-width: 780px;
+    font-size: 16px;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 56px 0 28px;
+    border-bottom: 1px solid var(--line);
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--cyan-dim);
+    border: 1px solid rgba(46, 230, 255, 0.25);
+    color: var(--cyan);
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    margin: 0 0 16px;
+    font-size: clamp(32px, 4.6vw, 52px);
+    letter-spacing: -0.04em;
+    line-height: 1.06;
+    max-width: 900px;
+  }
+  .hero h1 span {
+    background: linear-gradient(135deg, #b8f6ff 0%, #2ee6ff 50%, #0098e6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero-sub {
+    color: var(--muted);
+    font-size: 17px;
+    max-width: 780px;
+    margin: 0 0 28px;
+  }
+
+  /* Summary split cards */
+  .split-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 900px) { .split-grid { grid-template-columns: 1fr; } }
+
+  .summary-card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .summary-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+  }
+  .summary-card.offline::before { background: var(--green); }
+  .summary-card.cloud-llm::before { background: var(--cyan); }
+  .summary-card.cloud-opt::before { background: var(--amber); }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-family: var(--mono);
+    white-space: nowrap;
+  }
+  .pill.green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(53,208,127,0.28); }
+  .pill.cyan { background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(46,230,255,0.28); }
+  .pill.amber { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(255,184,77,0.3); }
+  .pill.red { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,75,110,0.3); }
+  .pill.purple { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(167,139,250,0.3); }
+
+  .summary-card h3 {
+    margin: 12px 0 8px;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+  }
+  .summary-card p {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .mini-list {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--text);
+    font-size: 13.5px;
+  }
+  .mini-list li { margin-bottom: 5px; }
+
+  /* Interactive Architecture Diagram */
+  .arch-box {
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 22px;
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 980px) { .arch-box { grid-template-columns: 1fr; } }
+
+  .arch-canvas {
+    background: #090d13;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .zone {
+    border-radius: 12px;
+    padding: 14px;
+    border: 1px dashed;
+  }
+  .zone.cloud {
+    border-color: rgba(46, 230, 255, 0.35);
+    background: rgba(46, 230, 255, 0.03);
+  }
+  .zone.local {
+    border-color: rgba(53, 208, 127, 0.35);
+    background: rgba(53, 208, 127, 0.03);
+  }
+  .zone.ext {
+    border-color: rgba(255, 184, 77, 0.35);
+    background: rgba(255, 184, 77, 0.03);
+  }
+  .zone-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+  .node-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .arch-node {
+    text-align: left;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 12px;
+    color: var(--text);
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: border-color .15s, transform .12s, background .15s;
+  }
+  .arch-node:hover {
+    border-color: rgba(255,255,255,0.28);
+    transform: translateY(-1px);
+  }
+  .arch-node.active {
+    border-color: var(--cyan);
+    background: rgba(46, 230, 255, 0.09);
+    box-shadow: 0 0 0 1px rgba(46, 230, 255, 0.25);
+  }
+  .arch-node strong {
+    display: block;
+    font-size: 13.5px;
+    margin-bottom: 3px;
+  }
+  .arch-node small {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .bridge-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: var(--mono);
+    padding: 2px 0;
+  }
+  .bridge-arrow span.line {
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+  }
+
+  .inspector {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .inspector h3 {
+    margin: 0;
+    font-size: 19px;
+    letter-spacing: -0.02em;
+  }
+  .inspector .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .inspector-block {
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .inspector-block h4 {
+    margin: 0 0 6px;
+    font-size: 11px;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .inspector-block p, .inspector-block ul {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--text);
+  }
+  .inspector-block ul { padding-left: 18px; }
+  .inspector-block li { margin-bottom: 4px; }
+  code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: rgba(255, 255, 255, 0.07);
+    padding: 2px 6px;
+    border-radius: 5px;
+    color: #cdeeff;
+  }
+
+  /* Filterable Offline vs Cloud Matrix */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .filter-btn {
+    border: 1px solid var(--line);
+    background: var(--bg-card);
+    color: var(--muted);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .filter-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.22); }
+  .filter-btn.active {
+    background: var(--cyan-dim);
+    color: var(--cyan);
+    border-color: rgba(46, 230, 255, 0.45);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-elev);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 780px;
+  }
+  th, td {
+    text-align: left;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    font-size: 13.5px;
+  }
+  th {
+    background: rgba(255,255,255,0.03);
+    font-size: 11.5px;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr.hidden { display: none; }
+
+  /* Workflow Tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .tab-btn {
+    flex: 1 1 220px;
+    text-align: left;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    color: var(--text);
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: all .15s;
+  }
+  .tab-btn:hover { border-color: rgba(255,255,255,0.24); }
+  .tab-btn.active {
+    border-color: var(--cyan);
+    background: linear-gradient(180deg, rgba(46,230,255,0.10), rgba(46,230,255,0.03));
+  }
+  .tab-btn strong { display: block; font-size: 15px; margin-bottom: 3px; }
+  .tab-btn span { font-size: 12.5px; color: var(--muted); display: block; }
+
+  .workflow-panel {
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 24px;
+  }
+  .workflow-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--line);
+  }
+  .workflow-head h3 { margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+  .workflow-head p { margin: 0; color: var(--muted); max-width: 720px; }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .step-card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .step-card.gate {
+    border-color: rgba(255, 184, 77, 0.45);
+    background: linear-gradient(180deg, rgba(255, 184, 77, 0.08), var(--bg-card));
+  }
+  .step-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .step-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--cyan);
+    background: var(--cyan-dim);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .step-card h4 { margin: 2px 0 0; font-size: 15.5px; }
+  .step-card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .step-io {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--dim);
+    font-family: var(--mono);
+  }
+  .step-io b { color: var(--muted); font-weight: 600; }
+
+  /* Mechanics Deep Dive */
+  .mech-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 860px) { .mech-grid { grid-template-columns: 1fr; } }
+  .mech-card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+  }
+  .mech-card h3 {
+    margin: 0 0 8px;
+    font-size: 17.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .mech-card p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+  .formula-box {
+    background: #080b0f;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: var(--mono);
+    font-size: 12.2px;
+    color: #cbe8f8;
+    overflow-x: auto;
+    white-space: pre;
+    line-height: 1.5;
+  }
+
+  /* Data Flow / Folder Layout */
+  .tree-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 14px;
+  }
+  .tree-card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .tree-card h4 {
+    margin: 0 0 6px;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    color: var(--cyan);
+  }
+  .tree-card p {
+    margin: 0 0 8px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .tree-tag {
+    font-size: 11.5px;
+    font-family: var(--mono);
+    color: var(--dim);
+  }
+
+  /* Callout */
+  .callout {
+    margin-top: 24px;
+    padding: 18px 20px;
+    border-radius: 14px;
+    border: 1px solid rgba(46, 230, 255, 0.25);
+    background: rgba(46, 230, 255, 0.05);
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .callout strong { color: var(--text); }
+  .callout p { margin: 0; color: var(--muted); font-size: 14px; }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    color: var(--dim);
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>AI Reel Studio · Architecture &amp; Workflow Guide</span>
+    </div>
+    <div class="nav-links">
+      <a href="#overview">Big Picture</a>
+      <a href="#architecture">Interactive Map</a>
+      <a href="#offline-vs-cloud">Offline vs Cloud</a>
+      <a href="#workflows">4 Workflows</a>
+      <a href="#under-the-hood">How It Actually Works</a>
+      <a href="#files">Studio Layout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero" id="overview">
+    <div class="hero-badge">Local-First Video Engine · Agent-Directed</div>
+    <h1>How <span>AI Reel Studio</span> Actually Works</h1>
+    <p class="hero-sub">
+      AI Reel Studio is not a cloud video SaaS. It is a split architecture: an <strong>AI coding agent</strong> in the cloud acts as your creative director and scriptwriter, while <strong>every heavy video, vision, voice, motion-graphics, and audio-DSP step executes 100% locally</strong> on your own machine—using deterministic scripts, local neural models, headless Chrome, and FFmpeg.
+    </p>
+
+    <div class="split-grid">
+      <div class="summary-card offline">
+        <span class="pill green">100% Offline · Local CPU / MPS</span>
+        <h3>The Heavy Media Engine</h3>
+        <p>Your raw footage and audio never upload to a video cloud. All rendering and AI inference run locally inside <code>Tools/</code>.</p>
+        <ul class="mini-list">
+          <li><strong>Speech-to-text:</strong> <code>whisper.cpp</code> + Silero VAD</li>
+          <li><strong>Vision &amp; matte:</strong> MediaPipe + OpenCV <code>MatteV3</code></li>
+          <li><strong>Motion graphics:</strong> Local Chrome + WAAPI / WebGL2</li>
+          <li><strong>Voice clone &amp; tour AI:</strong> Chatterbox, Kokoro, Swin2SR, Depth Anything V2</li>
+          <li><strong>Audio &amp; video encode:</strong> SciPy DSP + FFmpeg H.264/AAC</li>
+        </ul>
+      </div>
+
+      <div class="summary-card cloud-llm">
+        <span class="pill cyan">Cloud · AI Agent Brain</span>
+        <h3>The Creative Director</h3>
+        <p>Claude Code, Codex, Cursor, or Gemini CLI orchestrates the studio by reading metadata, transcripts, and QA image sheets.</p>
+        <ul class="mini-list">
+          <li>Reads <code>studio.json</code>, <code>brand-kit.md</code> &amp; <code>creator-notes.md</code></li>
+          <li>Compares retakes in <code>takes-vo.txt</code> to pick winning lines</li>
+          <li>Writes Romanized Hinglish captions &amp; Devanagari <code>tts</code></li>
+          <li>Generates <code>edit-plan.json</code> &amp; <code>build_storyboard.py</code></li>
+          <li>Visually inspects JPEG contact sheets for collisions &amp; bugs</li>
+        </ul>
+      </div>
+
+      <div class="summary-card cloud-opt">
+        <span class="pill amber">Optional Cloud · Explicit Only</span>
+        <h3>External APIs &amp; Publishing</h3>
+        <p>Network access is only used for initial tool downloads, public webpage captures, optional cloud assets/TTS, or final posting.</p>
+        <ul class="mini-list">
+          <li><strong>One-time setup:</strong> GitHub, Hugging Face, Homebrew/pip/npm</li>
+          <li><strong>Web captures:</strong> <code>capture.cjs</code> &amp; <code>yt-dlp</code> on public URLs</li>
+          <li><strong>Optional TTS / AI video:</strong> ElevenLabs API, Google Flow (Veo)</li>
+          <li><strong>Optional stock:</strong> Freesound, Pexels, Pixabay via <code>.env</code></li>
+          <li><strong>Optional publish:</strong> <code>cloudflared</code> + Instagram Graph API</li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <!-- INTERACTIVE ARCHITECTURE DIAGRAM -->
+  <section id="architecture">
+    <div class="section-kicker">01 · Interactive System Map</div>
+    <h2>Where Every Component Lives &amp; Talks</h2>
+    <p class="section-lead">Click any block in the architecture diagram below to inspect its exact role, scripts, inputs/outputs, and whether it runs offline or touches the cloud.</p>
+
+    <div class="arch-box">
+      <div class="arch-canvas">
+        <div class="zone cloud">
+          <div class="zone-header">
+            <span style="color: var(--cyan);">Cloud Layer · LLM Reasoning &amp; Vision</span>
+            <span class="pill cyan">Online</span>
+          </div>
+          <div class="node-row">
+            <button class="arch-node active" data-node="agent">
+              <strong>AI Coding Agent</strong>
+              <small>Reads Brand Kit, selects takes, writes timelines, inspects QA sheets</small>
+            </button>
+            <button class="arch-node" data-node="privacy">
+              <strong>What Actually Leaves Your Mac?</strong>
+              <small>Text transcripts, JSON/Python scripts, and small QA JPEG sheets — never raw video</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="bridge-arrow">
+          <span class="line"></span>
+          <span>Runs local commands · Reads JSON / JPEG evidence</span>
+          <span class="line"></span>
+        </div>
+
+        <div class="zone local">
+          <div class="zone-header">
+            <span style="color: var(--green);">Local Studio Engine · Runs Offline on Your Machine</span>
+            <span class="pill green">100% Offline</span>
+          </div>
+          <div class="node-row" style="margin-bottom: 10px;">
+            <button class="arch-node" data-node="whisper">
+              <strong>Audio Prep &amp; Whisper</strong>
+              <small>1 ms VO sync, pause islands, word timestamps</small>
+            </button>
+            <button class="arch-node" data-node="vision">
+              <strong>Vision &amp; Neural Models</strong>
+              <small>MediaPipe MatteV3, Chatterbox, Kokoro, Swin2SR, Depth V2</small>
+            </button>
+            <button class="arch-node" data-node="dashboard">
+              <strong>Storyboard Server</strong>
+              <small>127.0.0.1 dashboard for beat-by-beat review</small>
+            </button>
+          </div>
+          <div class="node-row">
+            <button class="arch-node" data-node="chrome">
+              <strong>Headless Chrome Renderer</strong>
+              <small>WAAPI seekTo() PNG pipe &amp; WebGL2 tour engine</small>
+            </button>
+            <button class="arch-node" data-node="sfx">
+              <strong>SciPy Stereo SFX</strong>
+              <small>Synthesizes whooshes, booms, keystrokes, reverb</small>
+            </button>
+            <button class="arch-node" data-node="ffmpeg">
+              <strong>FFmpeg Final Assembly</strong>
+              <small>BT.709 overlay, -14 LUFS mix, H.264 + SRT + QA</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="bridge-arrow">
+          <span class="line"></span>
+          <span>Optional explicit integrations only</span>
+          <span class="line"></span>
+        </div>
+
+        <div class="zone ext">
+          <div class="zone-header">
+            <span style="color: var(--amber);">Optional Cloud Integrations · Only When Requested</span>
+            <span class="pill amber">Network Opt-In</span>
+          </div>
+          <div class="node-row">
+            <button class="arch-node" data-node="capture">
+              <strong>Web Capture &amp; Stock</strong>
+              <small>capture.cjs, yt-dlp, Pexels / Pixabay / Freesound</small>
+            </button>
+            <button class="arch-node" data-node="cloudai">
+              <strong>ElevenLabs &amp; Google Flow</strong>
+              <small>Brand voice API (Pulse) &amp; Veo b-roll credits</small>
+            </button>
+            <button class="arch-node" data-node="igpost">
+              <strong>Instagram Trial Poster</strong>
+              <small>cloudflared quick tunnel + Graph API verify</small>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="inspector" id="inspector">
+        <div class="meta-row" id="ins-pills"></div>
+        <h3 id="ins-title">Loading…</h3>
+        <div class="inspector-block">
+          <h4>What It Does</h4>
+          <p id="ins-desc"></p>
+        </div>
+        <div class="inspector-block">
+          <h4>Exact Files &amp; Engines</h4>
+          <ul id="ins-files"></ul>
+        </div>
+        <div class="inspector-block">
+          <h4>Offline vs Cloud Boundary</h4>
+          <p id="ins-boundary"></p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- OFFLINE VS CLOUD TABLE -->
+  <section id="offline-vs-cloud">
+    <div class="section-kicker">02 · Complete Privacy &amp; Compute Split</div>
+    <h2>What Runs Offline vs. On the Cloud</h2>
+    <p class="section-lead">Filter every capability in the repository to see exactly where computation runs, what data travels over the network, and what credentials (if any) are needed.</p>
+
+    <div class="filter-bar" id="matrix-filters">
+      <button class="filter-btn active" data-filter="all">All Capabilities (17)</button>
+      <button class="filter-btn" data-filter="offline">100% Offline (Local)</button>
+      <button class="filter-btn" data-filter="cloud-llm">Cloud LLM (Agent)</button>
+      <button class="filter-btn" data-filter="cloud-opt">Optional Cloud APIs</button>
+      <button class="filter-btn" data-filter="setup">One-Time Setup / Web</button>
+    </div>
+
+    <div class="table-wrap">
+      <table id="matrix-table">
+        <thead>
+          <tr>
+            <th>Capability / Stage</th>
+            <th>Where It Runs</th>
+            <th>Tool / Model / Script</th>
+            <th>Data Sent Over Internet</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-cat="cloud-llm">
+            <td><strong>Creative Direction, Scripting &amp; Take Selection</strong></td>
+            <td><span class="pill cyan">Cloud LLM</span></td>
+            <td>AI coding agent (Claude Code, Codex, Gemini CLI, Cursor) reading <code>studio.json</code>, <code>brand-kit.md</code>, <code>takes-vo.txt</code></td>
+            <td>Text prompts, brand rules, transcript text, generated Python/JSON files. Raw video/audio files stay on disk.</td>
+          </tr>
+          <tr data-cat="cloud-llm">
+            <td><strong>Visual QA Inspection</strong></td>
+            <td><span class="pill cyan">Cloud LLM</span></td>
+            <td>Agent opens <code>aroll-sheet-*.jpg</code>, <code>qa/frames.jpg</code>, <code>export-sheet.jpg</code>, <code>talk-plate.jpg</code></td>
+            <td>Low-res compressed JPEG contact sheets and diagnostic stills only (for collision/framing checks).</td>
+          </tr>
+          <tr data-cat="offline">
+            <td><strong>Voiceover Sync (to 1 ms)</strong></td>
+            <td><span class="pill green">100% Offline</span></td>
+            <td><code>prepare.py</code> · FFmpeg + NumPy FFT envelope correlation + 15 s drift windows</td>
+            <td>None. Runs purely on local 16 kHz WAV extracts.</td>
+          </tr>
+          <tr data-cat="offline">
+            <td><strong>Speech-to-Text &amp; Word Timing</strong></td>
+            <td><span class="pill green">100% Offline</span></td>
+            <td><code>list_takes.py</code>, <code>cut_audio.py</code> · <code>whisper.cpp</code> v1.9.2 (<code>ggml-small-q5_1.bin</code>) + Silero VAD</td>
+            <td>None. Transcribes local WAV islands and beat clips on CPU.</td>
+          </tr>
+          <tr data-cat="offline">
+            <td><strong>Frame-Locked Dialogue Cutting &amp; Loudness</strong></td>
+            <td><span class="pill green">100% Offline</span></td>
+            <td><code>cut_audio.py</code> · FFmpeg <code>atrim</code>, 8 ms <code>afade</code>, <code>loudnorm</code> (-14 LUFS)</td>
+            <td>None. Local audio processing only.</td>
+          </tr>
+          <tr data-cat="offline">
+            <td><strong>Face Tracking &amp; Speaker Matting / Room Blur</strong></td>
+            <td><span class="pill green">100% Offline</span></td>
+            <td><code>prepare.py</code>, <code>render_scene.py</code> · MediaPipe FaceDetection + SelfieSegmentation + OpenCV Guided Filter (<code>MatteV3</code>)</td>
+            <td>None. Every camera frame is processed locally via rawvideo pipe.</td>
+          </tr>
+          <tr data-cat="offline">
+            <td><strong>Interactive Storyboard Review Dashboard</strong></td>
+            <td><span class="pill green">100% Offline</span></td>
+            <td><code>storyboard/server.cjs</code> on <code>http://127.0.0.1:&lt;port&gt;</code> · saves <code>reviews.json</code></td>
+            <td>None. Server explicitly rejects non-localhost Host headers (<code>403</code>).</td>
+          </tr>
+          <tr data-cat="offline">
+            <td><strong>Motion Graphics &amp; Two-Tier Captions Render</strong></td>
+            <td><span class="pill green">100% Offline</span></td>
+            <td><code>render_overlay.cjs</code> · local Chrome via <code>puppeteer-core</code> + <code>motion.js</code> WAAPI seek + FFmpeg <code>qtrle</code></td>
+            <td>None. Renders against local <code>127.0.0.1</code> server with bundled local fonts.</td>
+          </tr>
+          <tr data-cat="offline">
+            <td><strong>Podcast-Window &amp; Property-Tour Renderers</strong></td>
+            <td><span class="pill green">100% Offline</span></td>
+            <td><code>render_window.py</code> (Python/PIL/MediaPipe + HDR HLG tone-map) &amp; <code>render_tour.cjs</code> + <code>engine.js</code> (local WebGL2)</td>
+            <td>None. Frame-by-frame local rendering.</td>
+          </tr>
+          <tr data-cat="offline">
+            <td><strong>Local Voice Cloning (Creator's Own Voice)</strong></td>
+            <td><span class="pill green">100% Offline</span></td>
+            <td><code>voice_clone.py</code>, <code>voice_beats.py</code> · Chatterbox Multilingual in <code>Tools/voice-venv</code> (MPS / CPU)</td>
+            <td>None after initial Hugging Face model download (~3 GB). Your voice sample never leaves your machine.</td>
+          </tr>
+          <tr data-cat="offline">
+            <td><strong>Local Neural TTS, 4× Upscale &amp; 3D Depth Maps</strong></td>
+            <td><span class="pill green">100% Offline</span></td>
+            <td><code>voiceover.py</code> (Kokoro ONNX / macOS <code>say</code>) &amp; <code>prep_media.py</code> (Swin2SR x4 + Depth Anything V2 ONNX)</td>
+            <td>None after one-time <code>install_models.py</code> (~275 MB). Runs in <code>onnxruntime</code> on CPU.</td>
+          </tr>
+          <tr data-cat="offline">
+            <td><strong>Stereo SFX Synthesis &amp; Final H.264 Assembly</strong></td>
+            <td><span class="pill green">100% Offline</span></td>
+            <td><code>make_sfx.py</code> (NumPy/SciPy DSP) &amp; <code>assemble.py</code> (FFmpeg BT.709, <code>alimiter</code>, H.264 CRF 18, SRT)</td>
+            <td>None. Final MP4, SRT, and <code>export-sheet.jpg</code> stay on local disk.</td>
+          </tr>
+          <tr data-cat="setup">
+            <td><strong>First-Run Installer &amp; Model Verification</strong></td>
+            <td><span class="pill purple">Setup (Online Once)</span></td>
+            <td><code>setup/install.sh</code> / <code>install.ps1</code>, <code>install_voice.py</code>, <code>install_models.py</code></td>
+            <td>Downloads pinned binaries &amp; ONNX/GGML weights from GitHub &amp; Hugging Face with SHA-256 checksum verification.</td>
+          </tr>
+          <tr data-cat="setup">
+            <td><strong>Public Page Captures &amp; Reference Downloads</strong></td>
+            <td><span class="pill purple">Web (Public URLs)</span></td>
+            <td><code>capture.cjs</code> (headless Chrome) &amp; <code>Tools/bin/yt-dlp</code></td>
+            <td>Fetches public websites/repos (e.g. GitHub READMEs) or public reference videos into <code>References/</code> or <code>storyboard/assets/</code>.</td>
+          </tr>
+          <tr data-cat="cloud-opt">
+            <td><strong>Brand / Client Cloud TTS (ElevenLabs)</strong></td>
+            <td><span class="pill amber">Optional Cloud API</span></td>
+            <td><code>eleven_tts.py</code> / <code>elevenlabs</code> MCP (<code>api.us.elevenlabs.io</code>), key in <code>.env.local</code></td>
+            <td>Sends only the changed script lines (behind a 10k chars/mo budget guard) to generate MP3 speech for brand accounts.</td>
+          </tr>
+          <tr data-cat="cloud-opt">
+            <td><strong>AI B-Roll Stills &amp; Clips (Google Flow / Veo)</strong></td>
+            <td><span class="pill amber">Optional Cloud AI</span></td>
+            <td><code>flow</code> MCP server (<code>~/flow-mcp</code>), used in Faceless Styles 02, 03, 06</td>
+            <td>Sends visual prompts to user's signed-in Google Flow account, spending daily Flow credits. Never used for UI screens/numbers.</td>
+          </tr>
+          <tr data-cat="cloud-opt">
+            <td><strong>Stock B-Roll / SFX &amp; Instagram Trial Publishing</strong></td>
+            <td><span class="pill amber">Optional Cloud API</span></td>
+            <td><code>stock.py</code> / <code>pexels-mcp.sh</code> (Freesound/Pexels/Pixabay) &amp; <code>post_trial_reel.py</code> (<code>cloudflared</code> + Meta Graph API)</td>
+            <td>Stock searches send keyword queries. Posting opens an ephemeral <code>trycloudflare.com</code> tunnel for Instagram Graph API to pull the final MP4, then closes immediately.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <div class="pill green" style="flex-shrink:0;">Zero Cloud Video Rendering</div>
+      <p><strong>Key takeaway:</strong> Even when you use Claude Code or Gemini CLI to drive the studio, your raw camera footage (often gigabytes of MOV/MP4), your personal voice sample, your facial segmentation, your Chrome frame-by-frame motion render, and your final FFmpeg encoding happen <strong>100% offline on your own hardware</strong>. The cloud LLM only sees text, code, and tiny QA contact sheets.</p>
+    </div>
+  </section>
+
+  <!-- 4 WORKFLOWS -->
+  <section id="workflows">
+    <div class="section-kicker">03 · End-to-End Execution</div>
+    <h2>The 4 Production Workflows Step by Step</h2>
+    <p class="section-lead">AI Reel Studio actually contains four specialized editing pipelines sharing the same foundation. Select any workflow to trace every stage from raw input to final export.</p>
+
+    <div class="tabs" id="wf-tabs">
+      <button class="tab-btn active" data-wf="talking">
+        <strong>1. Talking-Head Reel</strong>
+        <span>House style · Room blur · Two-tier captions · Storyboard gate</span>
+      </button>
+      <button class="tab-btn" data-wf="faceless">
+        <strong>2. Faceless Reel</strong>
+        <span>Topic/repo → Local voice clone → 6 styles → Trial reel post</span>
+      </button>
+      <button class="tab-btn" data-wf="podcast">
+        <strong>3. Podcast-Window Reel</strong>
+        <span>Black 9:16 canvas · Behind-speaker serif stacks · Fire leaks</span>
+      </button>
+      <button class="tab-btn" data-wf="property">
+        <strong>4. Property-Tour Reel</strong>
+        <span>Swin2SR 4× + Depth V2 · Kokoro TTS · WebGL2 3D parallax</span>
+      </button>
+    </div>
+
+    <div class="workflow-panel" id="wf-panel"></div>
+  </section>
+
+  <!-- UNDER THE HOOD -->
+  <section id="under-the-hood">
+    <div class="section-kicker">04 · Deep Dive: How Does It Actually Work?</div>
+    <h2>The 6 Engineering Tricks Inside the Studio</h2>
+    <p class="section-lead">Why this system achieves frame-accurate cuts, zero-drift sync, crisp edges without a green screen, and broadcast-identical browser graphics without Remotion overhead or paid APIs.</p>
+
+    <div class="mech-grid">
+      <article class="mech-card">
+        <h3><span class="pill cyan">01</span> Sync Once, Cut on Integer Frames</h3>
+        <p>When you record a locked-off camera and a separate phone/WhatsApp voiceover at the same time, <code>prepare.py</code> cross-correlates their 16 kHz RMS loudness envelopes via FFT, then refines the offset in 8-second windows every 15 seconds to detect clock drift (<code>spread</code>). Then <code>cut_audio.py</code> converts every dialogue timestamp into exact integer source frames so sound and picture can never drift apart by even half a frame.</p>
+        <div class="formula-box">src_in = round((vo_in + syncOffset) * FPS)
+frames = round((vo_out - vo_in) * FPS)
+audio  = atrim(src_in/FPS - syncOffset .. +frames/FPS) + 8ms afade
+master = concat → loudnorm(I=-14, TP=-1.5, LRA=7)</div>
+      </article>
+
+      <article class="mech-card">
+        <h3><span class="pill cyan">02</span> "Island" Whisper + Per-Beat Evidence</h3>
+        <p>Running Whisper on a full 10-minute raw recording with retakes causes Whisper to merge broken takes, hallucinate loops, or miss words. So <code>list_takes.py</code> slices audio at real pauses with FFmpeg <code>silencedetect</code> and runs <code>whisper-cli -mc 0</code> (zero context carry-over) on each island independently. After cutting, <code>cut_audio.py</code> re-transcribes every single cut beat into <code>analysis/speech-evidence/</code> with word timestamps so the AI agent reads proof of every spoken word before building captions.</p>
+        <div class="formula-box">silencedetect(-36dB, 0.22s) → isolated WAVs → whisper-cli -mc 0
+→ agent builds analysis/take-map.md (picks best/later take)
+→ cut_audio.py → whisper-cli -ml 1 -sow -ojf → word@time evidence</div>
+      </article>
+
+      <article class="mech-card">
+        <h3><span class="pill green">03</span> Deterministic Paused-WAAPI Chrome Engine</h3>
+        <p>Every motion graphic in <code>talking-head-reel</code> and <code>faceless-reel</code> is real HTML/CSS/SVG animated with the Web Animations API (WAAPI) inside <code>motion.js</code>. The trick: every animation is immediately <code>anim.pause()</code>d on creation, and custom canvas/counter/chart updaters take only video time <code>t</code> (zero wall-clock timers or <code>Math.random()</code>). Both the live dashboard preview and headless Chrome (<code>render_overlay.cjs</code>) call the exact same <code>stage.seek(t)</code>—piping transparent 1080×1920 PNGs to FFmpeg <code>qtrle</code>.</p>
+        <div class="formula-box">render_overlay.cjs → opens 127.0.0.1:&lt;port&gt;/render.html
+for frame n in 0..N:
+  await page.evaluate(t => window.seekTo(t), n / FPS)
+  png = await page.screenshot({omitBackground: true})
+  ffmpeg.stdin.write(png)  # encoded to alpha qtrle overlay.mov</div>
+      </article>
+
+      <article class="mech-card">
+        <h3><span class="pill green">04</span> MatteV3 + Talk Plate (Halo-Free Room Blur)</h3>
+        <p>Pure AI cutouts leave ragged edges on hair and shoulders, while naively blurring the live frame smears a dark halo of the speaker onto the wall behind them. <code>render_scene.py</code> solves this in two steps: first it builds <code>analysis/talk-plate.jpg</code> (median of frames where the speaker isn't, patched with exposure-matched <code>cleanPlate</code> frames); then <code>MatteV3</code> runs MediaPipe SelfieSegmentation + an OpenCV guided filter to snap edges to hair, blurs <em>only</em> wall pixels (normalized by a wall mask), and composites the sharp speaker back over the blurred room.</p>
+        <div class="formula-box">MatteV3: SelfieSegmentation → 0.7/0.3 temporal blend → Guided Filter
+Room blur: near = Blur(frame * wall) / Blur(wall)  # zero speaker bleed
+Final frame: blurred_room * (1 - alpha) + sharp_speaker * alpha</div>
+      </article>
+
+      <article class="mech-card">
+        <h3><span class="pill purple">05</span> Devanagari Voice Clone + Gibberish Tail Cut</h3>
+        <p>In <code>faceless-reel</code>, feeding Romanized English words to Chatterbox Multilingual produces an artificial Western accent or dropped words. So scripts store two parallel strings per beat: <code>spoken</code> (Romanized Hinglish for captions) and <code>tts</code> (phonetic Devanagari, validated against <code>pronunciations.json</code>). Because voice clones sometimes murmur gibberish after finishing a sentence, <code>voice_beats.py</code> runs two automated detectors (energy drop + Whisper word-end check) to slice off trailing babble, tightens pauses, and spreads caption timing across voiced syllables into <code>words.json</code>.</p>
+        <div class="formula-box">spoken: "To is repository ka naam hai Handy."
+tts:    "तो इस रिपॉज़िटरी का नाम है हैंडी।"
+Chatterbox (MPS/CPU) → tail_cut() → silenceremove(0.12s) → 1.15x</div>
+      </article>
+
+      <article class="mech-card">
+        <h3><span class="pill amber">06</span> Stereo DSP SFX + BT.709 Color Lock</h3>
+        <p>Instead of hunting royalty-free sound libraries for basic UI hits, <code>make_sfx.py</code> reads <code>storyboard.json</code> directly and synthesizes stereo 48 kHz WAV effects in NumPy/SciPy—swept bandpass noise whooshes panning left/right on cuts, sub-bass impacts on hero words, small-room FFT convolution reverb, and keystroke clacks scheduled to the exact millisecond a character appears in <code>typer</code> or <code>browser</code>. Finally, <code>assemble.py</code> composites the sRGB Chrome overlay using explicit <code>in_color_matrix=bt601</code> → <code>out_color_matrix=bt709</code> matrices so brand cyan/lime never shifts.</p>
+        <div class="formula-box">[rough-cut] + [overlay.mov (qtrle argb)] → BT.709 scale + overlay
+[dialogue-master] + [sfx.wav @ 0.5] → alimiter → AAC 256k
+Post-checks: blackdetect, ebur128 LUFS, decode errors, export-sheet.jpg</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- REPO LAYOUT -->
+  <section id="files">
+    <div class="section-kicker">05 · Workspace Anatomy</div>
+    <h2>Where Everything Lives on Disk</h2>
+    <p class="section-lead">How the repository separates git-tracked brand rules and skills from heavy local binaries, per-video edit projects, and final exports.</p>
+
+    <div class="tree-grid">
+      <div class="tree-card">
+        <h4>AGENTS.md · studio.json · Brand Kit/</h4>
+        <p>The studio's rulebook and creator profile: Romanized Hinglish caption rules, electric cyan palette (<code>#2EE6FF</code>), room-blur defaults, fonts (Archivo 900 italic + Instrument Sans), and <code>creator-notes.md</code> lessons.</p>
+        <div class="tree-tag">Git-tracked · Read by AI agent on every edit</div>
+      </div>
+
+      <div class="tree-card">
+        <h4>.claude/skills/</h4>
+        <p>The four skill playbooks (<code>talking-head-reel</code>, <code>faceless-reel</code>, <code>podcast-window-reel</code>, <code>property-tour-reel</code>) containing Python/Node pipeline scripts, HTML/WebGL2 templates, and references.</p>
+        <div class="tree-tag">Git-tracked · Shared across all projects</div>
+      </div>
+
+      <div class="tree-card">
+        <h4>Editing Style/</h4>
+        <p><code>New Reel Prompt.md</code>, frame-by-frame <code>Reference Analysis/</code> contact sheets, and the optional <code>Challenge Style Kit/</code> (35 SFX, 5 music beds, 12 cartoon memes, and glitch/freeze FX).</p>
+        <div class="tree-tag">Git-tracked · Style memory &amp; presets</div>
+      </div>
+
+      <div class="tree-card">
+        <h4>Tools/</h4>
+        <p>Local runtime engines: <code>vision-venv</code> (OpenCV, MediaPipe, SciPy, ONNX Runtime), <code>voice-venv</code> (Chatterbox), <code>models/</code> (Whisper, Silero VAD, Kokoro, Swin2SR, Depth V2), <code>bin/yt-dlp</code>, <code>node_modules</code> (puppeteer-core, HyperFrames), optional <code>Remotion/</code>, and <code>paths.json</code>.</p>
+        <div class="tree-tag">Git-ignored (~1.5–4.5 GB) · Installed locally</div>
+      </div>
+
+      <div class="tree-card">
+        <h4>Raw/&lt;Video&gt;/Edit*/</h4>
+        <p>Self-contained per-reel workspace created by <code>new_project.py</code> / <code>new_faceless.py</code> / <code>new_tour.py</code>. Holds <code>project.json</code>, <code>edit-plan.json</code>, <code>storyboard.json</code>, <code>reviews.json</code>, <code>analysis/</code>, <code>media/</code>, and a copy of <code>storyboard/</code>.</p>
+        <div class="tree-tag">Git-ignored · Versioned (Edit, Edit-v2…)</div>
+      </div>
+
+      <div class="tree-card">
+        <h4>Exports/ &amp; Approved Videos/</h4>
+        <p><code>Exports/&lt;Video&gt;/</code> keeps versioned renders (<code>-v1.mp4</code>, <code>-v2.mp4</code>) plus <code>-captions.srt</code>. Only after explicit approval is a final copied (and SHA-256 verified) into <code>Approved Videos/</code> as a future style reference.</p>
+        <div class="tree-tag">Never overwritten · Gate 2 protects Approved Videos/</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>AI Reel Studio · Documentation generated directly from repository scripts and skills</span>
+    <span>All heavy processing local · Zero hosted video editor dependencies</span>
+  </footer>
+
+</div>
+
+<script>
+const ARCH_NODES = {
+  agent: {
+    title: "AI Coding Agent (Cloud LLM)",
+    pills: [{text: "Cloud", cls: "cyan"}, {text: "Creative Director", cls: "purple"}],
+    desc: "Claude Code, Codex, Cursor, or Gemini CLI operates the entire studio. Instead of editing video pixels directly, it acts as scriptwriter, take selector, timeline programmer, and visual QA reviewer.",
+    files: [
+      "<code>AGENTS.md</code> &amp; <code>studio.json</code> — rules &amp; defaults",
+      "<code>Brand Kit/brand-kit.md</code> &amp; <code>creator-notes.md</code> — house look",
+      "<code>.claude/skills/*/SKILL.md</code> — step-by-step recipes",
+      "Writes <code>edit-plan.json</code>, <code>script.json</code>, <code>build_storyboard.py</code>"
+    ],
+    boundary: "Runs on cloud LLM servers. Invokes local shell commands on your Mac and reads generated text/JSON logs and compressed JPEG contact sheets."
+  },
+  privacy: {
+    title: "Data & Privacy Boundary",
+    pills: [{text: "Local Raw Media", cls: "green"}, {text: "Text/Sheets to LLM", cls: "cyan"}],
+    desc: "Raw camera recordings (often multi-GB MOV/MP4 files) and personal voice samples stay strictly on your local disk. The LLM only inspects text transcripts, script configs, and small JPEG QA sheets.",
+    files: [
+      "<strong>Stays local:</strong> <code>Raw/</code> footage, <code>Voice Sample/</code>, <code>media/*.mp4</code>, <code>.env</code> keys",
+      "<strong>Seen by LLM:</strong> <code>takes-vo.txt</code>, <code>speech-evidence/*.json</code>, <code>storyboard.json</code>",
+      "<strong>Visual checks:</strong> <code>analysis/qa/frames.jpg</code>, <code>export-sheet.jpg</code>"
+    ],
+    boundary: "Zero raw footage or studio audio files are uploaded to an external video editing cloud."
+  },
+  whisper: {
+    title: "Audio Sync & Local Whisper Transcription",
+    pills: [{text: "100% Offline", cls: "green"}, {text: "C++ / CPU", cls: "cyan"}],
+    desc: "Synchronizes separate phone/WhatsApp voiceovers to camera audio to 1 ms using FFT loudness correlation, splits audio into pause-separated islands, and generates word-level speech evidence.",
+    files: [
+      "<code>prepare.py</code> — extracts WAVs &amp; writes <code>analysis/sync.json</code>",
+      "<code>list_takes.py</code> — <code>silencedetect</code> + <code>whisper-cli -mc 0</code>",
+      "<code>cut_audio.py</code> — integer-frame cuts + <code>-14 LUFS</code> master + evidence JSON",
+      "<code>Tools/models/ggml-small-q5_1.bin</code> &amp; <code>ggml-silero-v6.2.0.bin</code>"
+    ],
+    boundary: "100% offline. Models are verified via SHA-256 once during install and execute locally via whisper.cpp."
+  },
+  vision: {
+    title: "Computer Vision & Local Neural Models",
+    pills: [{text: "100% Offline", cls: "green"}, {text: "MPS / CPU", cls: "purple"}],
+    desc: "Runs face tracking, person segmentation + guided-filter matting, local voice cloning, local neural TTS, 4× photo upscaling, and monocular 3D depth estimation—all on your own hardware.",
+    files: [
+      "<code>render_scene.py</code> — MediaPipe SelfieSegmentation + OpenCV <code>MatteV3</code> + <code>talk-plate.jpg</code>",
+      "<code>voice_clone.py</code> — Chatterbox Multilingual in <code>Tools/voice-venv</code> (MPS/CPU)",
+      "<code>voiceover.py</code> — Kokoro ONNX (<code>kokoro-v1.0.int8.onnx</code>) or OS <code>say</code>",
+      "<code>prep_media.py</code> — Swin2SR 4× upscaler + Depth Anything V2 ONNX"
+    ],
+    boundary: "100% offline during daily production (models fetched once from Hugging Face/GitHub with SHA-256 verification)."
+  },
+  dashboard: {
+    title: "Local Storyboard Dashboard Server",
+    pills: [{text: "100% Offline", cls: "green"}, {text: "127.0.0.1 Only", cls: "cyan"}],
+    desc: "Serves the interactive review UI where you watch 720p rough cuts with live HTML graphics overlays, filter beats, and save Approve/Reject/Feedback notes before any 1080p render begins.",
+    files: [
+      "<code>storyboard/server.cjs</code> — Node HTTP server bound to <code>127.0.0.1:&lt;port&gt;</code>",
+      "<code>storyboard/index.html</code> &amp; <code>app.js</code> — beat cards &amp; full-cut scrubber",
+      "<code>reviews.json</code> — atomically saved feedback per beat ID"
+    ],
+    boundary: "100% offline. Rejects non-localhost Host headers with HTTP 403 and re-reads storyboard.json on every reload."
+  },
+  chrome: {
+    title: "Deterministic Headless Chrome Renderers",
+    pills: [{text: "100% Offline", cls: "green"}, {text: "30 fps Frame-Exact", cls: "cyan"}],
+    desc: "Uses puppeteer-core and local Google Chrome to step through time frame by frame, capturing either transparent motion-graphics overlays (WAAPI) or full WebGL2 3D property-tour scenes.",
+    files: [
+      "<code>render_overlay.cjs</code> + <code>render.html</code> + <code>motion.js</code> → <code>media/overlay.mov</code> (<code>qtrle</code> alpha)",
+      "<code>Tools/HyperFrames/</code> (<code>hyperframes</code> 0.9.4 + GSAP <code>compositions/reel-9x16.html</code>) → standalone or beat-clip MP4s",
+      "<code>render_tour.cjs</code> + <code>editor/engine.js</code> → WebGL2 depth parallax + transitions",
+      "<code>render_window.py</code> → pure Python/PIL/MediaPipe renderer for podcast-window reels",
+      "<code>qa_sheet.cjs</code> / <code>qa_frames.py</code> → pre-render collision check sheets"
+    ],
+    boundary: "100% offline. Pages load from the local Node server on 127.0.0.1 using bundled local fonts."
+  },
+  sfx: {
+    title: "Procedural Stereo DSP Sound Design",
+    pills: [{text: "100% Offline", cls: "green"}, {text: "NumPy + SciPy", cls: "purple"}],
+    desc: "Synthesizes custom stereo 48 kHz sound effects directly from storyboard timestamps—no generic SFX pack needed for core transitions, hero hits, typing clicks, or verify chimes.",
+    files: [
+      "<code>make_sfx.py</code> — swept bandpass whooshes, sub-drops, FFT convolution reverb, key clacks",
+      "<code>make_window_sfx.py</code> — fire whooshes + drone bed for podcast-window style",
+      "<code>make_audio.py</code> — beat-grid music mixing &amp; ducking for property tours",
+      "<code>add_sounds.py</code> — optionally layers downloaded stock SFX &amp; music beds"
+    ],
+    boundary: "100% offline pure signal processing on local CPU."
+  },
+  ffmpeg: {
+    title: "FFmpeg Final Assembly & Self-Verification",
+    pills: [{text: "100% Offline", cls: "green"}, {text: "BT.709 · -14 LUFS", cls: "cyan"}],
+    desc: "Mixes dialogue with SFX through an audio limiter, overlays transparent motion graphics with explicit BT.709 color conversion, encodes H.264/AAC, exports SRT captions, and runs automated quality checks.",
+    files: [
+      "<code>assemble.py</code> — mixes <code>dialogue-master.wav</code> + <code>sfx.wav</code> + <code>overlay.mov</code>",
+      "Writes <code>Exports/&lt;Video&gt;/&lt;slug&gt;-vN.mp4</code> &amp; <code>-captions.srt</code>",
+      "Checks: <code>blackdetect</code>, <code>ebur128</code> LUFS/peak, decode errors, 24-frame <code>export-sheet.jpg</code>"
+    ],
+    boundary: "100% offline. Also copies approved finals to Approved Videos/ with SHA-256 verification."
+  },
+  capture: {
+    title: "Web Captures, Reference Video Fetch & Stock APIs",
+    pills: [{text: "Optional Cloud / Web", cls: "amber"}, {text: "Public URLs", cls: "purple"}],
+    desc: "Captures real screenshots and smooth scroll videos of public websites/repos (like GitHub READMEs), downloads reference reels for style study, or searches royalty-free stock assets.",
+    files: [
+      "<code>capture.cjs</code> — headless Chrome mobile-width shots &amp; deterministic scroll MP4s",
+      "<code>Tools/bin/yt-dlp</code> + <code>study_reference.py</code> — reference frame sheets",
+      "<code>stock.py</code> / <code>pexels-mcp.sh</code> — Freesound, Pexels, Pixabay (keys in <code>.env</code>)"
+    ],
+    boundary: "Requires internet to reach target websites or stock APIs. Everything captured is saved locally into storyboard/assets/ and logged in credits.json."
+  },
+  cloudai: {
+    title: "ElevenLabs Cloud TTS & Google Flow (Veo)",
+    pills: [{text: "Optional Cloud AI", cls: "amber"}, {text: "Credit-Guarded", cls: "red"}],
+    desc: "Used only for specific workflows: ElevenLabs voices brand/client reels where a personal voice clone shouldn't be used, and Google Flow generates stylized b-roll plates for Faceless Styles 02, 03, and 06.",
+    files: [
+      "<code>eleven_tts.py</code> — checks monthly remaining character budget before calling <code>eleven_v4</code>",
+      "<code>flow</code> MCP server (<code>~/flow-mcp</code>) — generates Nano Banana stills / Veo clips via signed-in Google account",
+      "Optional user-level MCP configuration for <code>flow</code> and <code>elevenlabs</code>"
+    ],
+    boundary: "Touches ElevenLabs / Google Flow cloud APIs only when invoked. Never used for product screens, stats, or numbers."
+  },
+  igpost: {
+    title: "Instagram Trial Reel Publisher",
+    pills: [{text: "Optional Cloud", cls: "amber"}, {text: "Explicit Yes Gate", cls: "red"}],
+    desc: "Optionally publishes an approved faceless reel as an Instagram Trial Reel (shown to non-followers first) and verifies post metadata rather than trusting the API's initial OK.",
+    files: [
+      "<code>ig-trial-post/SKILL.md</code> &amp; <code>Tools/post_trial_reel.py</code>",
+      "Opens ephemeral <code>cloudflared</code> quick tunnel serving only that MP4 on <code>127.0.0.1</code>",
+      "Calls Meta Graph API (<code>graph.facebook.com</code>) with <code>trial_params</code>, closes tunnel, checks <code>is_shared_to_feed=False</code>"
+    ],
+    boundary: "Never runs automatically without explicit per-reel user confirmation. Tunnel closes immediately after Instagram ingests video_url."
+  }
+};
+
+const WORKFLOWS = {
+  talking: {
+    title: "1. Talking-Head Reel (House Style)",
+    desc: "Turns a raw locked-off camera video + optional phone/WhatsApp voiceover + Assets screenshots into a 1080×1920 blurred-room reel with two-tier Romanized Hinglish captions, punch-in zooms, and dual approval gates.",
+    badge: "Default Studio Pipeline",
+    steps: [
+      {num: "Phase 1", badge: "Local", title: "Scaffold & Style Study", body: "Runs check_setup.py and new_project.py to inspect Raw/<Video>/, pick the largest video & voiceover, assign a free port, and copy template/ into Edit/. Studies references if new.", io: "In: Raw/<Video>/ · Out: project.json"},
+      {num: "Phase 2", badge: "Local", title: "Prepare & Sync Tracks", body: "prepare.py extracts 16k/48k WAVs, measures VO-to-camera offset to 1 ms (sync.json), tracks face centers at 1 fps (face-track.json), detects empty-room cleanPlate, and renders contact sheets.", io: "Out: sync.json, face-track.json, aroll-sheet-*.jpg"},
+      {num: "Phase 3", badge: "Local + LLM", title: "Isolate Takes & Pick Winners", body: "list_takes.py splits audio at real pauses with Whisper -mc 0 so retakes never merge. The AI agent scans both VO & cam tracks, writes analysis/take-map.md, and chooses complete, confident takes.", io: "Out: takes-vo.txt, take-map.md, edit-plan.json"},
+      {num: "Phase 4", badge: "Local", title: "Integer-Frame Cut & Speech Evidence", body: "cut_audio.py quantizes segments to whole frames, builds dialogue-master.wav at -14 LUFS, re-transcribes every cut beat word-by-word, and updates storyboard.json durations.", io: "Out: dialogue-master.wav, speech-evidence/*.json"},
+      {num: "Phase 5", badge: "LLM + Local", title: "Build Storyboard & Render 720p Previews", body: "Agent writes build_storyboard.py mapping captions and 30+ motion builders (typer, price, repoScroll, browser, commentSheet) to spoken triggers. render_scene.py renders 720p room-blur scenes.", io: "Out: storyboard.json, media/rough-cut.mp4"},
+      {num: "Gate 1", badge: "Human Review", gate: true, title: "Dashboard Review & QA Loops", body: "qa_sheet.cjs checks layout first; then server.cjs opens http://127.0.0.1:<port>. You approve/reject beats and leave notes in reviews.json. Agent patches via apply_roundN.py until you say 'start render'.", io: "Stop & Wait · reviews.json"},
+      {num: "Phase 7", badge: "Local", title: "1080p Render + Chrome PNG + DSP SFX", body: "1) render_scene.py --height 1920 (MatteV3 + talk-plate.jpg); 2) render_overlay.cjs captures WAAPI animations via Chrome to qtrle overlay.mov; 3) make_sfx.py synthesizes stereo SFX; 4) assemble.py encodes MP4 + SRT.", io: "Out: Exports/<Video>/-vN.mp4 + .srt + export-sheet.jpg"},
+      {num: "Gate 2", badge: "Human Approval", gate: true, title: "Final Listen & Approved Videos/", body: "Agent reports checks and flags what it cannot hear (lip sync, SFX mix). Only after your explicit approval is the file copied & SHA-256 verified into Approved Videos/.", io: "Out: Approved Videos/<Video>/-final.mp4"}
+    ]
+  },
+  faceless: {
+    title: "2. Faceless Reel (Automated Clone Pipeline)",
+    desc: "Creates a complete 1080×1920 reel from just a topic, GitHub repo, or link—no camera footage needed. Speaks Devanagari phonetic lines in your locally cloned Chatterbox voice (or optional ElevenLabs), captures real pages, and supports optional Trial Reel export.",
+    badge: "1 Approval Gate · Content Machine",
+    steps: [
+      {num: "Step 1", badge: "Web + LLM", title: "Research Real Facts & Pick Style (01–06)", body: "Agent opens the real repo/site to verify stars, pricing, and features. Sends style-board.jpg so you choose one of 6 styles (01 Mascot Desk .. 06 Toon World Saga; style 04 Dark UI Walkthrough uses zero Flow credits).", io: "In: Topic / URL · Out: STYLE.md"},
+      {num: "Step 2", badge: "Cloud LLM", title: "Viral Hinglish Script (Dual Script)", body: "Drafts 3 hooks, selects the strongest, and writes script.json with both 'spoken' (Romanized Hinglish captions) and 'tts' (Devanagari phonetic spelling verified against pronunciations.json).", io: "Out: script.json, caption.txt"},
+      {num: "Step 3", badge: "Web / Optional Cloud", title: "Capture Real Screens (+ Optional Stock/Flow)", body: "capture.cjs captures mobile screenshots and deterministic scroll MP4s of public pages. Optionally fetches CC0 stock via stock.py or generates stylized b-roll via Google Flow MCP (only with credit approval).", io: "Out: storyboard/assets/*.png|mp4, credits.json"},
+      {num: "Step 4", badge: "Local ML (or 11Labs)", title: "Clone Voice, Trim Gibberish & Time Words", body: "voice_beats.py caches lines by SHA-1 hash, runs Chatterbox Multilingual in Tools/voice-venv (or ElevenLabs with budget guard), cuts trailing gibberish (tail_cut), speeds up to 1.15×, verifies with Whisper, and writes syllable word times.", io: "Out: media/dialogue-master.wav, analysis/words.json"},
+      {num: "Step 5", badge: "Local", title: "Render Procedural Base & QA Frames", body: "render_base.py draws animated backdrops (Ember, Paper, Cyan Grid) plus window/full clips and scrolling screenshots. qa_frames.py captures true rendered frames via Chrome for agent collision checks.", io: "Out: media/*-scene.mp4, analysis/qa/frames.jpg"},
+      {num: "Step 6", badge: "Local", title: "1920p Render + Stock/SFX Mix + Assembly", body: "Re-renders base at 1920p, runs render_overlay.cjs, synthesizes SFX via make_sfx.py, layers any stock audio/music via add_sounds.py, and assembles final MP4 + SRT.", io: "Out: Exports/<Video>/-vN.mp4"},
+      {num: "Gate", badge: "Approval + Trial", gate: true, title: "Final Review & Optional Trial Reel Publish", body: "Sends finished MP4 + caption. After your explicit 'yes, post it', ig-trial-post opens a temporary cloudflared tunnel, publishes via Instagram Graph API as a Trial Reel, closes the tunnel, and verifies is_shared_to_feed=False.", io: "Out: Live IG Trial Reel (non-followers first)"}
+    ]
+  },
+  podcast: {
+    title: "3. Podcast-Window Reel (Editorial Style)",
+    desc: "Reuses talking-head audio prep and take selection, then replaces the HTML/Chrome overlay layer with a single pure-Python renderer (render_window.py) to match the black 9:16 letterbox aesthetic with behind-speaker serif typography and fire light-leaks.",
+    badge: "Single Python Renderer",
+    steps: [
+      {num: "Step 1", badge: "Local", title: "Scaffold & Window Setup", body: "Scaffolds via new_project.py --voiceover none, then runs setup_window.py to set 30 fps, window height (e.g. 1350 for close selfies), and install podcast-window scripts.", io: "Out: project.json (window height)"},
+      {num: "Step 2", badge: "Local", title: "Clean Audio & Whisper VAD Cut", body: "prepare.py + cleaned audio transcription (highpass + afftdn + --vad). edit-plan.json removes fillers and pauses >0.25 s; cut_audio.py verifies every cut word.", io: "Out: dialogue-master.wav, speech-evidence/"},
+      {num: "Step 3", badge: "Cloud LLM", title: "Write timeline.json Generator", body: "build_timeline.py maps A-roll shots, cutaway cards (room, bars, playcard, dm, price, comment), and fire light-leak transitions directly to speech-evidence word timestamps.", io: "Out: timeline.json"},
+      {num: "Step 4", badge: "Local", title: "Auto-Occlusion Check & QA Stills", body: "render_window.py checks MediaPipe segmentation masks across a hero stack's entire span (decide_fronts): sits behind speaker if head hides <=12%, moves in front if higher. qa_stills.py verifies framing.", io: "Out: analysis/hero-front.json, analysis/qa/sheet-*.jpg"},
+      {num: "Step 5", badge: "Local", title: "Render Window + Fire Leaks + Drone Mix", body: "render_window.py tone-maps HDR iPhone HLG (zscale + hable), renders window + cards + saturated yellow-orange leaks. make_window_sfx.py + mix_window.py add fire whooshes, ticks, and ducked drone bed.", io: "Out: Exports/<Video>/-vN.mp4 + export-sheet"}
+    ]
+  },
+  property: {
+    title: "4. Property-Tour Reel (Zero-UI Real Estate Engine)",
+    desc: "Turns raw flat/villa photos, short clips, and listing screenshots into a two-half 1080×1920 walkthrough (fast collage hook + beat-synced 3D depth moves, then slow narrated room tour + spec grid + agent card) with no editor shown to the user.",
+    badge: "Kokoro ONNX + WebGL2 + Depth V2",
+    steps: [
+      {num: "Step 1", badge: "Local ML", title: "Enhance, 4× Upscale & Depth-Map Media", body: "prep_media.py fixes EXIF/HEIC rotation, straightens converging vertical walls via Hough lines, applies CLAHE lighting lift, upscales <1000 px portal photos 4× with Swin2SR ONNX, and predicts depth maps with Depth Anything V2.", io: "Out: media.json, depth PNGs, media-sheet.jpg"},
+      {num: "Step 2", badge: "Cloud LLM", title: "Write plan.json from Listing Facts", body: "Orders rooms to match listing layout, assigns real stats only (carpet area, floor, RERA, price), budgets ~2.45 words/sec for the voiceover, and marks Indian locality/project names as ⟦Roman|देवनागरी⟧.", io: "Out: plan.json"},
+      {num: "Step 3", badge: "Local ML", title: "Bilingual Neural Voiceover (Kokoro ONNX)", body: "voiceover.py runs local Kokoro ONNX (switching between en-gb/en-us and Hindi phonemizers inside ⟦|⟧ tags) or OS say / user Voice/ clips, trims silences, and computes exact shot lengths.", io: "Out: media/vo/*.wav, voiceover.json"},
+      {num: "Step 4", badge: "Local", title: "Build Beat-Synced Camera & Tour Graph", body: "build_tour.py detects music BPM (or defaults to 120 bpm), designs opening 3-row collage + random-letter title, rotates WebGL transitions (lens, mirror, spin, whip), and places cards/stats inside Instagram safe zones.", io: "Out: tour.json"},
+      {num: "Step 5", badge: "Local GPU/WebGL2", title: "WebGL2 Frame Capture, Audio & Assemble", body: "render_tour.cjs launches headless Chrome (Metal on macOS / SwiftShader fallback) calling engine.renderAt(t) at 30 fps; make_audio.py ducks music & SFX to -14 LUFS; assemble.py outputs MP4 + SRT + checks.", io: "Out: Exports/<Property>/-vN.mp4"}
+    ]
+  }
+};
+
+function renderInspector(key) {
+  const d = ARCH_NODES[key];
+  if (!d) return;
+  document.querySelectorAll('.arch-node').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.node === key);
+  });
+  document.getElementById('ins-title').textContent = d.title;
+  document.getElementById('ins-desc').textContent = d.desc;
+  document.getElementById('ins-boundary').textContent = d.boundary;
+  const pills = document.getElementById('ins-pills');
+  pills.innerHTML = d.pills.map(p => `<span class="pill ${p.cls}">${p.text}</span>`).join('');
+  const files = document.getElementById('ins-files');
+  files.innerHTML = d.files.map(f => `<li>${f}</li>`).join('');
+}
+
+function renderWorkflow(key) {
+  const w = WORKFLOWS[key];
+  if (!w) return;
+  document.querySelectorAll('#wf-tabs .tab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.wf === key);
+  });
+  const badgeCls = key === 'talking' ? 'cyan' : key === 'faceless' ? 'green' : key === 'podcast' ? 'amber' : 'purple';
+  const cards = w.steps.map(s => {
+    const bCls = s.gate ? 'amber' : s.badge.includes('LLM') ? 'cyan' : s.badge.includes('Web') ? 'purple' : 'green';
+    return `
+      <div class="step-card${s.gate ? ' gate' : ''}">
+        <div class="step-top">
+          <span class="step-num">${s.num}</span>
+          <span class="pill ${bCls}">${s.badge}</span>
+        </div>
+        <h4>${s.title}</h4>
+        <p>${s.body}</p>
+        <div class="step-io">${s.io}</div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('wf-panel').innerHTML = `
+    <div class="workflow-head">
+      <div>
+        <h3>${w.title}</h3>
+        <p>${w.desc}</p>
+      </div>
+      <span class="pill ${badgeCls}">${w.badge}</span>
+    </div>
+    <div class="steps-grid">${cards}</div>
+  `;
+}
+
+document.querySelectorAll('.arch-node').forEach(btn => {
+  btn.addEventListener('click', () => renderInspector(btn.dataset.node));
+});
+
+document.querySelectorAll('#wf-tabs .tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => renderWorkflow(btn.dataset.wf));
+});
+
+document.querySelectorAll('#matrix-filters .filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#matrix-filters .filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.filter;
+    document.querySelectorAll('#matrix-table tbody tr').forEach(row => {
+      row.classList.toggle('hidden', f !== 'all' && row.dataset.cat !== f);
+    });
+  });
+});
+
+renderInspector('agent');
+renderWorkflow('talking');
+</script>
+</body>
+</html>

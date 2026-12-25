@@ -6,18 +6,22 @@
   Run from the studio folder (the repo root) in Windows PowerShell 5.1 or PowerShell 7:
     powershell -ExecutionPolicy Bypass -File setup\install.ps1
   Options:
-    -SkipSystem     do not install FFmpeg, Node.js, Python or Chrome with winget (you install them yourself)
+    -SkipSystem        do not install FFmpeg, Node.js, Python or Chrome with winget (you install them yourself)
+    -WithRemotion      also install the optional Remotion studio in Tools\Remotion
+    -BaseModel         also download the smaller ggml-base.bin Whisper model (used by HyperFrames)
+    -HyperFramesSkills install/refresh the standalone HyperFrames GSAP agent skills in Tools\HyperFrames
+    -WithMCP           install Google Flow MCP (Tools\flow-mcp), Pexels MCP & ElevenLabs MCP (.mcp.json)
 
   What it does (every download is checked against the SHA-256 in setup\versions.json):
     1. winget: FFmpeg, Node.js LTS, Python 3.11, Google Chrome (only those that are missing)
     2. whisper.cpp v1.9.2 CPU build    -> Tools\whisper.cpp\Release
     3. Whisper models                   -> Tools\models
     4. yt-dlp                           -> Tools\bin
-    5. npm ci (puppeteer-core)       -> Tools\node_modules
+    5. npm ci (puppeteer-core, HyperFrames) -> Tools\node_modules (+ optional HyperFrames skills)
     6. Python venv with OpenCV, MediaPipe, SciPy -> Tools\vision-venv
     7. Tools\paths.json (where each tool is), then the setup check
 #>
-param([switch]$SkipSystem)
+param([switch]$SkipSystem, [switch]$WithRemotion, [switch]$BaseModel, [switch]$HyperFramesSkills, [switch]$WithMCP)
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'   # Invoke-WebRequest is 10x slower with the progress bar on PS 5.1
@@ -59,8 +63,8 @@ function Winget-Install($id, $label) {
 }
 
 function Find-Python {
-    # numpy 2.4 needs Python 3.11 or newer; MediaPipe 0.10.21 needs 3.12 or older. Prefer 3.11 (tested).
-    foreach ($ver in '3.11', '3.12') {
+    # MediaPipe 0.10.14 needs Python 3.9-3.12. Prefer 3.11 (tested).
+    foreach ($ver in '3.11', '3.12', '3.10') {
         if (Have 'py') {
             $exe = & py "-$ver" -c "import sys; print(sys.executable)" 2>$null
             if ($LASTEXITCODE -eq 0 -and $exe) { return $exe.Trim() }
@@ -94,7 +98,7 @@ foreach ($c in 'ffmpeg', 'ffprobe', 'node', 'npm') {
     if (Have $c) { Ok "$c -> $((Get-Command $c).Source)" } else { throw "$c not found on PATH. Install it (see setup\INSTALL.md), open a new terminal and re-run." }
 }
 $Python = Find-Python
-if (-not $Python) { throw 'Python 3.11 or 3.12 not found. Install Python 3.11 (winget install Python.Python.3.11) and re-run.' }
+if (-not $Python) { throw 'Python 3.10-3.12 not found. Install Python 3.11 (winget install Python.Python.3.11) and re-run.' }
 Ok "python -> $Python"
 
 New-Item -ItemType Directory -Force (Join-Path $Tools 'bin'), (Join-Path $Tools 'models'), (Join-Path $Tools 'downloads') | Out-Null
@@ -113,6 +117,7 @@ if (Test-Path $whisperExe) { Ok 'whisper-cli.exe already installed' } else {
 # ---------------------------------------------------------------------------------------------------------------
 Step '3/7  Whisper models'
 foreach ($m in $V.models) {
+    if ($m.file -eq 'ggml-base.bin' -and -not $BaseModel) { Write-Host "    skip ggml-base.bin (optional; re-run with -BaseModel)"; continue }
     Get-Verified $m.url (Join-Path $Tools "models\$($m.file)") $m.sha256
 }
 
@@ -122,12 +127,26 @@ Get-Verified ($V.ytdlp.base + 'yt-dlp.exe') (Join-Path $Tools 'bin\yt-dlp.exe') 
 Set-Content -Path (Join-Path $Tools 'bin\yt-dlp.conf') -Value '--js-runtimes node' -Encoding Ascii
 
 # ---------------------------------------------------------------------------------------------------------------
-Step '5/7  Node packages (puppeteer-core)'
+Step '5/7  Node packages (puppeteer-core, HyperFrames)'
 Push-Location $Tools
 try {
     if (Test-Path 'node_modules\puppeteer-core') { Ok 'Tools\node_modules already installed' }
     else { & npm.cmd ci --no-audit --no-fund; if ($LASTEXITCODE) { throw 'npm ci failed in Tools' } ; Ok 'npm ci' }
 } finally { Pop-Location }
+if ($HyperFramesSkills) {
+    Push-Location (Join-Path $Tools 'HyperFrames')
+    try {
+        & (Join-Path $Tools 'node_modules\.bin\hyperframes.cmd') skills update
+        if ($LASTEXITCODE) { Warn 'hyperframes skills update returned non-zero exit code' } else { Ok 'HyperFrames skills updated' }
+    } finally { Pop-Location }
+}
+if ($WithRemotion) {
+    Push-Location (Join-Path $Tools 'Remotion')
+    try {
+        if (Test-Path 'node_modules\remotion') { Ok 'Remotion already installed' }
+        else { & npm.cmd ci --no-audit --no-fund; if ($LASTEXITCODE) { throw 'npm ci failed in Tools\Remotion' }; Ok 'Remotion' }
+    } finally { Pop-Location }
+}
 
 # ---------------------------------------------------------------------------------------------------------------
 Step '6/7  Python vision venv (numpy, OpenCV, MediaPipe, SciPy, Pillow)'
@@ -168,5 +187,7 @@ $paths = [ordered]@{
 Ok 'Tools\paths.json'
 
 & $venvPy (Join-Path $Studio '.claude\skills\talking-head-reel\scripts\check_setup.py')
-Write-Host "`nIn each new terminal, run:  . .\Tools\Activate.ps1   (adds whisper-cli, yt-dlp and the venv Python to PATH)" -ForegroundColor Cyan
-exit 0   # the check above lists the profile as missing until the interview is done
+if ($WithMCP) {
+    & (Join-Path $PSScriptRoot 'install_mcp.ps1')
+}
+Write-Host "`nIn each new terminal, run:  . .\Tools\Activate.ps1   (adds whisper-cli, yt-dlp and the npm CLIs to PATH)" -ForegroundColor Cyan

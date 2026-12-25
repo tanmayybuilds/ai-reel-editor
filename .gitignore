@@ -8,12 +8,20 @@ References/*
 Start Storyboard.cmd
 start-storyboard.sh
 
-# Approved videos stay on your machine.
+# Approved videos are kept out of main; a creator branch may un-ignore them.
 Approved Videos/*
 !Approved Videos/README.md
 
+# Creator-specific Instagram voice/swipe/logs stay out of the starter template
+Brand Kit/instagram/*.md
+!Brand Kit/instagram/README.md
+
 # --- Installed tools (re-created by setup/install.*) ---
 Tools/node_modules/
+Tools/Remotion/node_modules/
+Tools/Remotion/out/
+Tools/HyperFrames/.hyperframes/
+Tools/HyperFrames/renders/
 Tools/vision-venv/
 Tools/whisper.cpp/
 Tools/whisper.cpp-src/
@@ -23,6 +31,14 @@ Tools/downloads/
 Tools/chrome/
 Tools/Tests/
 Tools/paths.json
+Tools/voice-venv/
+Tools/flow-mcp/
+
+# --- API keys & local MCP wiring: never commit ---
+.env
+.env.*
+!.env.example
+.mcp.json
 
 # --- Generated per project ---
 __pycache__/
@@ -32,3 +48,4 @@ __pycache__/
 Thumbs.db
 desktop.ini
 .claude/settings.local.json
+tmp/

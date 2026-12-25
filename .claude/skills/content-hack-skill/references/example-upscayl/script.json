@@ -1,0 +1,142 @@
+{
+  "title": "Upscayl: free AI image upscaler",
+  "sources": {
+    "repo": "https://github.com/upscayl/upscayl (53.1k stars, AGPL-3.0, 'Free and Open Source AI Image Upscaler for Linux, MacOS and Windows', needs a Vulkan-compatible GPU)",
+    "site": "https://upscayl.org ('Download once, forever yours', 'up to 16x better resolution', Batch Upscayl, Double Upscayl)",
+    "compare": "https://github.com/upscayl/upscayl/blob/main/COMPARISONS.MD (75 px image upscaled twice)"
+  },
+  "beats": [
+    {
+      "id": "beat-01",
+      "title": "Hook: delete mat karna",
+      "spoken": "Ruko! Blurry photos delete mat karna.",
+      "tts": "रुको! ब्लरी फोटोज़ डिलीट मत करना।",
+      "base": {
+        "kind": "backdrop"
+      },
+      "noBlur": true,
+      "seed": 1
+    },
+    {
+      "id": "beat-02",
+      "title": "16x HD",
+      "spoken": "Ye free AI unhe 16 times tak HD bana deta hai.",
+      "tts": "ये फ्री ए आई उन्हें सिक्सटीन टाइम्स तक एच डी बना देता है।",
+      "base": {
+        "kind": "backdrop"
+      },
+      "noBlur": true,
+      "seed": 1
+    },
+    {
+      "id": "beat-03",
+      "title": "Name reveal",
+      "spoken": "Naam hai Upscayl. Completely free. Open source bhi.",
+      "tts": "नाम है अप्-स्केल। कम्प्लीटली फ्री। ओपन सोर्स भी।",
+      "base": {
+        "kind": "backdrop"
+      },
+      "noBlur": true,
+      "seed": 1
+    },
+    {
+      "id": "beat-04",
+      "title": "75 px before",
+      "spoken": "Dekho bhai, ye photo sirf 75 pixel ki thi.",
+      "tts": "देखो भाई, ये फोटो सिर्फ पचहत्तर पिक्सल की थी।",
+      "base": {
+        "kind": "backdrop"
+      },
+      "noBlur": true,
+      "seed": 1
+    },
+    {
+      "id": "beat-05",
+      "title": "After Upscayl",
+      "spoken": "Aur ye? Upscayl ke baad.",
+      "tts": "और ये? अप्-स्केल के बाद।",
+      "base": {
+        "kind": "backdrop"
+      },
+      "noBlur": true,
+      "seed": 1
+    },
+    {
+      "id": "beat-06",
+      "title": "GitHub stars",
+      "spoken": "GitHub pe 53 hazaar se zyada stars hain.",
+      "tts": "गिटहब पे तिरेपन हज़ार से ज़्यादा स्टार्स हैं।",
+      "base": {
+        "kind": "backdrop"
+      },
+      "noBlur": true,
+      "seed": 1
+    },
+    {
+      "id": "beat-07",
+      "title": "Batch mode",
+      "spoken": "Poora folder daalo, aur Batch mode saari photos ek saath HD kar dega.",
+      "tts": "पूरा फोल्डर डालो, और बैच मोड सारी फोटोज़ एक साथ एच डी कर देगा।",
+      "base": {
+        "kind": "backdrop"
+      },
+      "noBlur": true,
+      "seed": 1
+    },
+    {
+      "id": "beat-08",
+      "title": "No subscription",
+      "spoken": "Na subscription, na watermark. Sab kuch aapke laptop pe.",
+      "tts": "न सब्सक्रिप्शन, न वॉटरमार्क। सब कुछ आपके लैपटॉप पे।",
+      "base": {
+        "kind": "backdrop"
+      },
+      "noBlur": true,
+      "seed": 1
+    },
+    {
+      "id": "beat-09",
+      "title": "Platforms",
+      "spoken": "Windows, Mac, Linux, sab pe chalta hai.",
+      "tts": "विंडोज़, मैक, लिनक्स, सब पे चलता है।",
+      "base": {
+        "kind": "backdrop"
+      },
+      "noBlur": true,
+      "seed": 1
+    },
+    {
+      "id": "beat-10",
+      "title": "GPU note",
+      "spoken": "Bas ek achha graphics card chahiye.",
+      "tts": "बस एक अच्छा ग्राफ़िक्स कार्ड चाहिए।",
+      "base": {
+        "kind": "backdrop"
+      },
+      "noBlur": true,
+      "seed": 1
+    },
+    {
+      "id": "beat-11",
+      "title": "CTA HD",
+      "spoken": "Link chahiye? Comment karo HD, main DM kar dunga.",
+      "tts": "लिंक चाहिए? कमेंट करो एच डी, मैं डी एम कर दूँगा।",
+      "base": {
+        "kind": "backdrop"
+      },
+      "noBlur": true,
+      "seed": 1
+    },
+    {
+      "id": "beat-12",
+      "title": "Loop",
+      "spoken": "Aur haan, wo blurry photos delete mat karna.",
+      "tts": "और हाँ, वो ब्लरी फोटोज़ डिलीट मत करना।",
+      "base": {
+        "kind": "backdrop"
+      },
+      "noBlur": true,
+      "seed": 1
+    }
+  ]
+}
